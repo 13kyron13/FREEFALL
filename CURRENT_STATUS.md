@@ -200,28 +200,27 @@ Stealth/loud behaviour should influence context, not operate as a simplistic bin
 
 ## 13. Current technical prototype
 
-A previously supplied Roblox Studio Command Bar script (approximately 2,492 lines) generated a movement test course and test district. It installed a movement controller/abilities module, Time Shift server handler, WorldAnimator and HUD/energy meter.
+Claude's updated one-click Roblox Studio Command Bar setup script is now preserved in GitHub at `src/prototype/setup/FreefallSetup.commandbar.lua`. Its embedded scripts have also been extracted into individual source files:
 
-Implemented prototype features included:
-- Sprint and acceleration.
-- Slide.
-- Vault.
-- Wall-run and wall-jump.
-- Ledge grab and climbing.
-- Zipline.
-- BLINK, PULL, TIME SHIFT and AWARENESS test abilities.
+- `src/prototype/client/MovementController.client.lua` — LocalScript for first-person movement.
+- `src/prototype/client/Abilities.lua` — ModuleScript for BLINK, PULL, TIME SHIFT, AWARENESS, energy and HUD; parent it under MovementController.
+- `src/prototype/server/FallReset.server.lua` — Script for resetting players who fall out of the test area.
+- `src/prototype/server/WorldAnimator.server.lua` — Script for moving hazards/platforms and the Time Shift handler.
+- `src/prototype/README.md` — setup instructions, source layout and known limitations.
 
-This was reviewed as a prototype, not a finished game. Important review notes:
-- Movement foundation was promising.
-- PULL currently focused mainly on moving the player; design also requires movable-object pulling.
-- Time Shift server validation needs strengthening before production use.
-- Client-side movement authority is acceptable for an early prototype but needs careful review later.
-- Cleanup logic that deletes Baseplate/SpawnLocation by name could delete developer-owned objects; cleanup should only affect folders/instances owned by the system.
-- Test moving platforms, wall-run corners, false-positive vaults, BLINK collision/landing, stuck states after ledge/PULL and death/reset.
-- Guards were dummy placeholders, not full AI.
-- All abilities were unlocked for testing; real unlock logic is still future work.
+The installer now groups generated world content under `Workspace/FREEFALL_PrototypeWorld`, server scripts under `ServerScriptService/FREEFALL_PrototypeScripts`, and the movement LocalScript under `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient`. The Abilities ModuleScript is parented under MovementController. The Time Shift RemoteEvent is namespaced as `ReplicatedStorage/FREEFALL_TimeShiftEvent`.
 
-**Unknown / not yet confirmed:** whether the developer has run the generated script successfully in Roblox Studio. Do not assume it has.
+**Installer safety correction:** the previous cleanup deleted Workspace objects by name, including `Baseplate` and `SpawnLocation`, and could replace same-named scripts. The updated installer only rebuilds explicitly marked FREEFALL-owned folders and refuses to replace unowned same-named scripts. Objects from older installer versions are intentionally left alone because their ownership cannot be proven; inspect and remove old test objects manually if needed.
+
+Prototype features in the supplied code include sprint/acceleration, slide, vault, wall-run/wall-jump, ledge grab/climbing, ziplines, BLINK, PULL, TIME SHIFT, AWARENESS, energy/HUD, a training course and a multi-district test environment with moving platforms/hazards, camera and guard placeholders.
+
+Known limitations and required tests:
+- PULL still focuses mainly on moving the player; movable-object pulling remains outstanding.
+- TIME SHIFT server request validation is prototype-level and needs hardening before production/multiplayer.
+- Guards are visual placeholders without patrol/detection AI.
+- Test wall-run corners, vault detection, Blink collision/landing, ledge/PULL recovery, moving platforms and death/reset behaviour.
+- The extracted files are editable copies of scripts embedded in the standalone installer. Keep both copies in sync when changing gameplay code.
+- **Not verified:** this repository update has not been run in Roblox Studio. Do not assume the installer or movement systems work correctly until the developer tests them.
 
 ## 14. Development priorities
 
