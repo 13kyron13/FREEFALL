@@ -1,0 +1,257 @@
+# FREEFALL — Current Status
+
+Last initialised: 2026-12-04  
+Status: Early development / movement prototype planning  
+Developer: Solo
+
+This file is the quick hand-off reference for any contributor. The latest GitHub version takes priority over chat history.
+
+## 1. Project identity
+
+- **Working title:** FREEFALL (not final).
+- **Platform:** Roblox.
+- **Genre:** First-person, single-player, open-world parkour / stealth / action adventure.
+- **Visual direction:** Stylised futuristic realism.
+- **Camera:** First-person.
+- **Core inspirations:** *Mirror's Edge* for movement and visual language; *Dishonored* for stealth, world reactivity and player choice.
+- **Development approach:** Solo, beginner-friendly, staged production.
+- **Core promise:** Fast, expressive movement through a believable dystopian city, with stealth and player choice supporting the traversal experience.
+
+## 2. Confirmed protagonist and story premise
+
+The player chooses the protagonist's name. The protagonist was formerly a researcher in the Directorate Research Division and helped create the technology behind Project VOID. The Resistance later wiped the protagonist's memories and retrained them as a runner. The reasons, ethics and consequences of that decision are revealed gradually.
+
+The protagonist is not a conventional soldier. Parkour, stealth, awareness and the VOID abilities are central; direct combat is optional.
+
+## 3. City and world structure
+
+The city is deliberately **unnamed**. Its layout is circular/radial, with concentric ring roads and routes radiating between districts. Do not replace this with a rectangular grid layout.
+
+Five districts:
+- **Central Authority:** Central circular hub, Directorate headquarters and government/security infrastructure. The main HQ is entered only in the prologue and final mission.
+- **The Heights:** North/northwest; tall glass towers, rooftop gardens, skybridges and elevated walkways.
+- **Old City:** West; dense historic/residential buildings, narrow streets, abandoned structures and hidden passages. The Resistance safehouse is here.
+- **Industrial Quarter:** East; factories, machinery, pipes, metal platforms, freight depots, power stations and old research infrastructure.
+- **Outer Districts:** South and outer ring; residential neighbourhoods, markets, transport exchanges, warehouses and green spaces.
+
+Districts connect through ring roads, radial streets, bridges, tunnels, elevated walkways and skytrains. The city should feel functional and inhabited. Interiors should support traversal, missions, story, characters, resources, shortcuts or atmosphere; avoid empty filler.
+
+Architecture combines clean white/glass futuristic design with industrial and gothic details. Each district has its own identity.
+
+Building access categories:
+- Fully explorable.
+- Partially accessible.
+- Restricted landmark.
+- Background-only.
+
+## 4. Factions
+
+### Directorate
+
+Core belief: **"Freedom creates disorder. Order creates peace."**
+
+The Directorate believes monitoring and centralised control prevent instability. Some members genuinely believe they protect the population, but the organisation accepts oppression, secrecy, experimentation and loss of freedom.
+
+Divisions:
+- Civic Security — patrols and checkpoints.
+- Surveillance Division — cameras, tracking and information control.
+- Research Division — Project VOID.
+- Enforcement Division — special operations.
+
+### Resistance
+
+A loose underground network of former government workers, couriers, engineers, informants and citizens. It is divided internally:
+- **Liberators:** expose the Directorate, prioritise civilians and avoid unnecessary destruction.
+- **Breakers:** believe infrastructure must be destroyed and favour aggressive action.
+- **Network:** hackers, couriers and informants focused on information and connectivity.
+
+The Resistance wiped the protagonist's memories, claiming it protected secrets. Some members disagree with that choice.
+
+Independent citizens, traders, mechanics, couriers and brokers may help for personal reasons.
+
+The player can develop relationships with the Resistance, Directorate or independent people. Avoid an early forced faction-selection menu; let relationships develop naturally.
+
+## 5. Main characters
+
+- **Protagonist:** Player-named former Directorate researcher; helped create Project VOID; memory wiped and retrained by the Resistance.
+- **Commander Vale:** Senior Directorate Enforcement Division figure and the protagonist's former friend/colleague. Believes control is necessary for stability; not a simple villain.
+- **Mara:** Resistance leader and former Directorate communications specialist. Made or approved the memory-wipe decision.
+- **Dr. Elias Voss:** Former Project VOID researcher who knows more than he initially admits.
+- **Juno:** Resistance courier; skilled runner, impulsive and playful; involved in side missions and races.
+
+### Confirmed voice casting (ElevenLabs)
+
+- Commander Vale — **Callum**: deceptively gravelly, unsettling edge.
+- Mara — **Sarah**: confident, warm, mature, reassuring and professional.
+- Dr. Elias Voss — **Bill**: wise, mature, balanced, friendly and comforting.
+- Juno — **Jessica**: playful, bright, warm and young.
+- Male protagonist — **Will**: relaxed optimist, conversational and laid back.
+- Female protagonist — **Bella**: professional, bright and warm.
+
+These are the user's confirmed selections. Do not replace them with earlier tentative suggestions.
+
+## 6. Project VOID abilities
+
+Project VOID is scientific technology, not supernatural.
+
+Four planned base-game abilities:
+- **BLINK:** Short-range spatial displacement.
+- **PULL:** Pull the protagonist towards a targeted surface/ledge; also intended to pull movable objects, loot and weapons.
+- **TIME SHIFT:** Temporarily slow nearby environmental processes.
+- **AWARENESS:** Detect movement, electronics, points of interest, guards, cameras and routes.
+
+In Mission 1 the technology breaks, leaving one ability operational. The player chooses which one. The other three can be recovered optionally.
+
+Regional recovery locations:
+- Heights office — BLINK; supports vertical traversal.
+- Industrial Quarter office — PULL; machinery, objects and industrial work.
+- Old City office — TIME SHIFT; older architecture contrasted with modern technology.
+- Outer Districts office — AWARENESS; busy neighbourhood awareness.
+
+The Central Authority HQ contains original Project VOID records and advanced research, not a regional ability module.
+
+Recovery locations are optional; the main campaign must be completable without collecting every ability. Warehouses around the city contain spare parts for ability upgrades. Warehouse types include small storage, industrial warehouses, abandoned Directorate depots, restricted storage and Resistance caches.
+
+A possible fifth ability, **CONTROL**, may be considered for a future update/DLC. It is not part of the current base-game scope. It would manipulate compatible technology such as doors, machinery, surveillance and environmental devices.
+
+## 7. Story framework
+
+### Prologue
+
+The protagonist is sent to break into the main Directorate HQ in Central Authority and steal Project VOID technology. The mission fails. The protagonist escapes the HQ across rooftops/buildings towards the Outer Residential Districts, not Old City.
+
+The main HQ is entered only in the prologue and final mission.
+
+### Opening missions
+
+1. **Ghost** — Hide in the Outer Residential Districts while the Directorate searches. Introduces stealth; protagonist initially has no weapons. Later the player finds a hideout/weapons cache and can choose a stealthy or louder/direct approach. Project VOID technology breaks, leaving one ability operational; player chooses it.
+2. **Shelter** — Travel from the Outer Districts to Old City and find an abandoned house that becomes the safehouse. Introduces checkpoints, civilians and Resistance contacts. After this mission, the entire city is accessible; do not hard-gate districts.
+
+### Main mission framework
+
+3. **Loose Ends** — Old City / Heights; investigate why the Directorate hunts the protagonist.
+4. **Old Friends** — Heights; encounter Vale and explore their past relationship.
+5. **The Divide** — Industrial Quarter; Resistance disagreements.
+6. **The Researcher** — Abandoned research facility; protagonist's past work and memory wipe.
+7. **Beyond the Walls** — Outer Districts; show the Directorate's impact on civilians.
+8. **Control** — Directorate regional office in Heights; Directorate offers the protagonist a return, not at the main HQ.
+9. **Breaking Point** — Multiple districts; decisions affect factions and the city.
+10. **Final Act: FREEFALL** — Return to the main Central Authority HQ and resolve Project VOID.
+
+Mission titles and ordering are a framework and may evolve with developer approval.
+
+## 8. Movement, stealth and combat
+
+Movement is the core priority and should feel fluid and momentum-driven:
+- Walking and sprinting.
+- Jumping.
+- Sliding.
+- Wall-running and wall-jumping.
+- Vaulting.
+- Ledge grabbing and climbing.
+- Ziplines.
+
+Speed should influence jump distance. Poor timing or interrupted traversal affects FLOW.
+
+**FLOW** is a minor movement-quality/scoring system. It can influence traversal score or mission ranking, but must not punish stealth or gate progression.
+
+Stealth includes patrols, detection, hiding/cover, distractions, cameras and alternate routes. Combat is optional. Support multiple approaches in a Dishonored-like way.
+
+## 9. Narrative delivery
+
+Use missions, character interactions, radio conversations and environmental storytelling. Keep cutscenes short and reserve them for major moments.
+
+Optional narrative objects include emails, memos, notes, photos, terminals and recordings. Store collected material in an archive at the safehouse. Do not force players to read everything.
+
+## 10. Open world and safehouse
+
+After Mission 2, the abandoned Old City house becomes the safehouse. It should include:
+- Mission board.
+- City map.
+- Collected documents/clues archive.
+- Meeting space.
+- Equipment and ability modification.
+- Visual changes reflecting relationships and story progress.
+
+Activities include ability recovery offices, warehouses, courier jobs, traversal challenges, hidden routes, side missions, faction assignments, civilian support and information gathering.
+
+## 11. Transport
+
+Transport is part of the world and supports fast travel after discovery:
+- Heights — sky trains.
+- Industrial Quarter — freight lifts, worker shuttles and trams.
+- Old City — street trams, compact metro, buses and repurposed tunnels.
+- Central Authority — secure express transit and checkpoints.
+- Outer Districts — commuter and local transit.
+
+Stations should be physical, explorable locations. Transport should be visible from rooftops and used for missions, meetings and restricted entries. Traversal remains the core experience.
+
+## 12. Reputation and endings
+
+Track faction relationships, public perception and significant decisions, not only stealth versus loud play.
+
+Planned endings:
+- **A New Beginning** — Liberation.
+- **Perfect Order** — Directorate.
+- **No Masters** — Independent.
+- **Total Collapse** — Catastrophic.
+
+Stealth/loud behaviour should influence context, not operate as a simplistic binary meter.
+
+## 13. Current technical prototype
+
+A previously supplied Roblox Studio Command Bar script (approximately 2,492 lines) generated a movement test course and test district. It installed a movement controller/abilities module, Time Shift server handler, WorldAnimator and HUD/energy meter.
+
+Implemented prototype features included:
+- Sprint and acceleration.
+- Slide.
+- Vault.
+- Wall-run and wall-jump.
+- Ledge grab and climbing.
+- Zipline.
+- BLINK, PULL, TIME SHIFT and AWARENESS test abilities.
+
+This was reviewed as a prototype, not a finished game. Important review notes:
+- Movement foundation was promising.
+- PULL currently focused mainly on moving the player; design also requires movable-object pulling.
+- Time Shift server validation needs strengthening before production use.
+- Client-side movement authority is acceptable for an early prototype but needs careful review later.
+- Cleanup logic that deletes Baseplate/SpawnLocation by name could delete developer-owned objects; cleanup should only affect folders/instances owned by the system.
+- Test moving platforms, wall-run corners, false-positive vaults, BLINK collision/landing, stuck states after ledge/PULL and death/reset.
+- Guards were dummy placeholders, not full AI.
+- All abilities were unlocked for testing; real unlock logic is still future work.
+
+**Unknown / not yet confirmed:** whether the developer has run the generated script successfully in Roblox Studio. Do not assume it has.
+
+## 14. Development priorities
+
+The staged production plan is in [ROADMAP.md](ROADMAP.md). Immediate priority is a small first-person rooftop movement prototype, not the full city.
+
+### Prototype 0.1 — Rooftops
+
+Build a small rooftop route that proves:
+- First-person camera.
+- Sprinting and momentum.
+- Jumping.
+- Sliding.
+- Vaulting.
+- Movement audio.
+
+No enemies, story campaign, full city or VOID ability systems are required for this first proof of concept.
+
+## 15. Known constraints
+
+- Solo developer and beginner-friendly workflow.
+- Scope must remain achievable.
+- Developer uses Roblox Studio and performs in-Studio testing.
+- Contributors should explain code placement, setup and test steps.
+- Use free tools/workflows where practical.
+- Never claim an in-Studio test has passed unless the developer has actually tested it.
+
+## 16. Open questions / unverified items
+
+- Has the latest movement-course Command Bar script been run in Roblox Studio?
+- Which specific movement bugs remain after the next in-Studio test?
+- What is the final name of the game? FREEFALL is a working title.
+- What is the final visual style guide and colour palette?
+- What is the eventual Roblox project/source synchronisation workflow (for example, whether to adopt Rojo)?
