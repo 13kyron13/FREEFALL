@@ -1,26 +1,24 @@
 # Source Code
 
-This folder is reserved for version-controlled Roblox Luau source code.
+This folder contains version-controlled Roblox Luau source.
 
-## Suggested organisation
+## Current prototype
 
-As the project grows, use clear system-based folders, for example:
-- `shared/` — reusable modules and shared configuration.
-- `client/` — LocalScripts and client-only controllers.
-- `server/` — server Scripts and authoritative gameplay systems.
-- `tests/` — test helpers and isolated prototypes.
+See [prototype/README.md](prototype/README.md) for the current movement prototype source layout and Roblox Studio installation instructions.
 
-This is a suggested future layout, not a claim that these folders or systems already exist.
+- `prototype/setup/` — standalone Command Bar installer.
+- `prototype/client/` — LocalScripts and client-side ModuleScripts.
+- `prototype/server/` — server Scripts.
 
 ## Important
 
-The current movement prototype was supplied as a Roblox Studio Command Bar script in a chat attachment. It has not yet been confirmed as run successfully and is not currently represented here as individual source files.
+The installer and extracted script files are both maintained for now. When changing gameplay code, update the corresponding embedded script in the installer as well as the extracted source file. The current code has not yet been verified in Roblox Studio.
 
-Before adding or replacing code:
-1. Read the latest GitHub files.
+Before making changes:
+1. Read the latest GitHub project rules and status.
 2. Confirm the target script and Roblox service/location.
-3. Make a focused change.
-4. Explain setup and testing.
-5. Commit the updated source and log meaningful changes.
+3. Make a focused change and preserve unrelated work.
+4. Explain setup and test steps.
+5. Record meaningful changes in the development log.
 
-Do not upload Roblox place binaries or generated assets here without first agreeing on a suitable workflow. Consider Rojo when the project is ready for structured source syncing.
+Consider Rojo when the project is ready for a structured Studio-to-GitHub source-sync workflow.
