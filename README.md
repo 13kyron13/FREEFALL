@@ -24,8 +24,9 @@ The experience takes inspiration from the fluid movement of *Mirror's Edge* and 
 - `docs/characters/` — character profiles, relationships and voice casting.
 - `docs/gameplay/` — movement, stealth, combat, abilities and progression.
 - `docs/production/` — workflow, scope, technical plans and testing.
+- `docs/reference/` — full reference documents, including [FREEFALL_Complete_Game_Design_Document.docx](docs/reference/FREEFALL_Complete_Game_Design_Document.docx).
 - `src/` — source scripts and code intended to be version-controlled.
-- `assets/` — asset references, naming conventions and asset notes.
+- `assets/` — asset references, naming conventions, asset notes and conceptual city maps (`assets/maps/`).
 
 ## Collaboration
 
