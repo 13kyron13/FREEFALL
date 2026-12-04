@@ -25,7 +25,7 @@ The protagonist is not a conventional soldier. Parkour, stealth, awareness and t
 
 ## 3. City and world structure
 
-The city is deliberately **unnamed**. Its layout is circular/radial, with concentric ring roads and routes radiating between districts. Do not replace this with a rectangular grid layout.
+The city is currently **unnamed**. Its layout is circular/radial, with concentric ring roads and routes radiating between districts. Do not replace this with a rectangular grid layout. Refer to the map pictures.
 
 Five districts:
 - **Central Authority:** Central circular hub, Directorate headquarters and government/security infrastructure. The main HQ is entered only in the prologue and final mission.
