@@ -1,0 +1,36 @@
+# FREEFALL
+
+FREEFALL is a single-player, first-person, open-world parkour, stealth and action-adventure game being developed for Roblox.
+
+**Project status:** Early development / prototype  
+**Working title:** FREEFALL  
+**Development model:** Solo  
+**Visual direction:** Stylised futuristic realism
+
+The experience takes inspiration from the fluid movement of *Mirror's Edge* and the player-choice, stealth and world design of *Dishonored*. It aims to combine fast, expressive traversal with a believable dystopian city, meaningful characters and flexible mission approaches.
+
+## Start here
+
+1. Read [PROJECT_RULES.md](PROJECT_RULES.md) before changing anything.
+2. Read [CURRENT_STATUS.md](CURRENT_STATUS.md) for the latest agreed canon and development state.
+3. Read [ROADMAP.md](ROADMAP.md) for the staged production plan.
+4. Read [DECISIONS.md](DECISIONS.md) for decisions that should not be silently changed.
+5. Check [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) before and after making project changes.
+
+## Repository structure
+
+- `docs/story/` — story, missions, factions and narrative structure.
+- `docs/world/` — city layout, districts, locations and world systems.
+- `docs/characters/` — character profiles, relationships and voice casting.
+- `docs/gameplay/` — movement, stealth, combat, abilities and progression.
+- `docs/production/` — workflow, scope, technical plans and testing.
+- `src/` — source scripts and code intended to be version-controlled.
+- `assets/` — asset references, naming conventions and asset notes.
+
+## Collaboration
+
+GitHub is the shared source of truth for the project. ChatGPT, Claude and the developer must follow the same GitHub-first workflow in [PROJECT_RULES.md](PROJECT_RULES.md). Never assume a local or chat-only copy is newer than the repository.
+
+## Important scope principle
+
+Build a small, excellent movement prototype before attempting the full city. FREEFALL is a solo project, so features must be developed in achievable stages.
