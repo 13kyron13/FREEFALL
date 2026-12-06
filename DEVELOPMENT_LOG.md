@@ -109,3 +109,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Static source checks and installer/extracted-script synchronisation performed.
 - Developer previously confirmed zipline attach, travel, detach, momentum carry and version display work in Studio before this change.
 - The new uncapped-momentum behaviour and right-side label still require Studio testing.
+
+
+### 2026-12-06 — Reduced airborne acceleration
+
+- Added a separate airborne acceleration rate of **3** (normal ground acceleration remains **9**).
+- Airborne momentum remains uncapped; only new speed gained through air control builds more slowly.
+- The existing one-second continuous-ground timer still controls when the 34 studs/s ground momentum cap activates. Immediate jumps and wall-running keep momentum uncapped.
+- Extracted controller and Command Bar installer synchronized. **Roblox Studio testing required; not runtime-verified.**
