@@ -7,7 +7,7 @@ This file records decisions explicitly confirmed by the developer. Ideas not lis
 | Platform | Roblox |
 | Genre | First-person, single-player, open-world parkour / stealth / action adventure |
 | Working title | FREEFALL; not final |
-| Visual direction | Stylised futuristic realism |
+| Visual direction | Realistic / naturalistic presentation |
 | Development | Solo |
 | Protagonist name | Chosen by player |
 | Protagonist past | Former Directorate researcher who helped create Project VOID |
@@ -15,7 +15,7 @@ This file records decisions explicitly confirmed by the developer. Ideas not lis
 | Project VOID origin | Scientific technology; not supernatural |
 | Commander Vale | Former friend/colleague of protagonist |
 | Combat | Optional; parkour and stealth are primary |
-| World structure | Open world with story missions |
+| World structure | Open world made of five distinct, interconnected districts with story missions |
 | City name | Unnamed |
 | City layout | Circular/radial with concentric ring roads and radial routes |
 | Districts | Central Authority, The Heights, Old City, Industrial Quarter, Outer Districts |
@@ -25,6 +25,14 @@ This file records decisions explicitly confirmed by the developer. Ideas not lis
 | Faction structure | Resistance, Directorate and Independent relationships develop naturally |
 | Base-game VOID abilities | BLINK, PULL, TIME SHIFT, AWARENESS |
 | Possible future ability | CONTROL; not current base-game scope |
+
+## Confirmed creative direction
+
+- **Visual direction:** Realistic. Use grounded, naturalistic environments, believable architecture/materials and authored presentation. Do not label the target stylised realism.
+- **World structure:** Open world organised into distinct districts; the map is district-based, not one uniform city area or a set of disconnected levels.
+- **Project scope:** Focused. Prioritise a compact, memorable, high-quality experience over a huge amount of shallow content.
+- **District visual blend:** The Heights and Central Authority use the near-future metropolis influence; Old City uses the dystopian/older-city influence with industrial hints; Outer Districts uses the grounded contemporary residential influence. Industrial Quarter remains its own district with a clear industrial identity.
+- **City layout:** Preserve the circular/radial layout, concentric ring roads and radial routes from the existing map references.
 
 ## Confirmed voice cast
 
