@@ -120,3 +120,13 @@ Please test in this order and report **Pass / Fail / Notes**:
 - Springboard surfaces: tag a BasePart or Model with `Springboard`, or set `FREEFALLSpringboard` to boolean `true`. Contact at sufficient running speed launches the player upward while retaining most horizontal momentum.
 - Ledge controls: while hanging, press **A** to shimmy left and **D** to shimmy right along a continuous ledge. Press **W** or **Space** to climb up; **C** drops.
 - Shimmying checks for a connected ledge at a similar height and refuses to move across gaps.
+
+
+## Recent movement additions — springboards, shimmy, landing cap and moving platforms
+
+- **Springboard:** The Rooftop Run installer adds a red neon `SpringboardPanel` tagged `Springboard` and marked with `FREEFALLSpringboard = true`. Run into it at 12+ studs/s to trigger a vertical launch while retaining most horizontal momentum.
+- **Ledge shimmy:** While hanging, press **A** to move left and **D** to move right along a connected ledge. Press **W** or **Space** to climb up; **C** drops.
+- **Ground cap:** Ordinary ground contact immediately clamps horizontal speed to 30 studs/s. The former one-second delay is removed.
+- **Slide exception:** Sliding bypasses the ground cap and continues to preserve the incoming slide momentum.
+- **Moving platforms:** The movement controller applies the moving platform's frame-to-frame transform while the player stands on a tagged sliding `Mover` platform.
+- These systems have been committed to source but still require live Roblox Studio testing. In particular, verify that the moving platform carries the player smoothly without jitter or unwanted double movement.
