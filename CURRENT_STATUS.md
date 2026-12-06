@@ -297,3 +297,13 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Added a small, background-free top-left version label: **FREEFALL | Prototype 0.1**, with 50% text transparency.
 - Sprint remains tuned to 34 studs/s with the original acceleration curve; momentum-retention tuning remains in place.
 - **Not yet verified in Roblox Studio.** Follow the zipline and movement test checklist in `src/prototype/README.md`.
+
+
+## 2026-12-06 — Uncapped momentum and right-side version label
+
+- Normal sprint target remains **34 studs/s** with acceleration unchanged.
+- Momentum is no longer hard-capped at sprint speed; jump boosts and wall-runs preserve speeds above that target.
+- Sprinting maintains above-target momentum; releasing sprint applies normal braking.
+- Zipline exit speed now seeds the movement speed state.
+- Version label moved to the top-right; text remains small and 50% transparent.
+- **New changes require Roblox Studio testing.**
