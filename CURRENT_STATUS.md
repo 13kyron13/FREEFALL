@@ -14,18 +14,21 @@ This file is the quick hand-off reference for any contributor. The latest GitHub
 - **Prototype 0.6:** traversal systems remain in place; the procedural first-person viewmodel, procedural movement posing, camera bob/roll and prototype placeholder movement/VOID sound cues have been removed.
 - The installer removes an older FirstPersonViewmodel LocalScript if it exists from a previous install. The movement controller removes an older generated FREEFALLMovementAudio folder when the character loads.
 - No replacement animation or sound assets have been created. Existing Roblox default character sounds, if enabled separately, are not custom FREEFALL audio.
-- **Visual direction:** stylised realism with believable PBR materials, intentional lighting, detailed modular architecture, environmental storytelling, atmospheric depth and disciplined optimisation.
+- **Visual direction:** realistic / naturalistic presentation, with believable PBR materials, intentional lighting, detailed modular architecture, environmental storytelling, atmospheric depth and disciplined optimisation. The developer has explicitly rejected the earlier stylised-realism label.
 - **Visual production plan:** see VISUAL_QUALITY_GUIDE.md in the repository root. It defines the art direction, Roblox-specific rendering workflow, quality standards and production order.
 - **Runtime status:** code cleanup and documentation are committed; the cleaned installer and movement controller still require a Roblox Studio test.
 
-Immediate priority: run the updated installer in a separate test place or backup. Confirm movement and traversal still work, no generated viewmodel appears, and no FREEFALLMovementAudio folder is created. Then begin a small visual vertical slice rather than expanding the whole city.
+Immediate priority: run the updated installer in a separate test place or backup. Then establish the realistic visual test scene and first Old City vertical slice; see docs/production/AAA_QUALITY_VISION_AND_IMPLEMENTATION.md. Confirm movement and traversal still work, no generated viewmodel appears, and no FREEFALLMovementAudio folder is created. Then begin a small visual vertical slice rather than expanding the whole city.
 
 ## 1. Project identity
 
 - **Working title:** FREEFALL (not final).
 - **Platform:** Roblox.
 - **Genre:** First-person, single-player, open-world parkour / stealth / action adventure.
-- **Visual direction:** Stylised futuristic realism.
+- **Visual direction:** Realistic / naturalistic presentation.
+- **World structure:** Open world built from five distinct, interconnected districts.
+- **Project scope:** Focused; depth and quality take priority over map size and feature count.
+- **District visual blend:** The Heights and Central Authority = near-future metropolis; Old City = dystopian/older city with industrial hints; Outer Districts = grounded contemporary residential. Industrial Quarter remains a separate, distinctly industrial district.
 - **Camera:** First-person.
 - **Core inspirations:** *Mirror's Edge* for movement and visual language; *Dishonored* for stealth, world reactivity and player choice.
 - **Development approach:** Solo, beginner-friendly, staged production.
@@ -38,6 +41,8 @@ The player chooses the protagonist's name. The protagonist was formerly a resear
 The protagonist is not a conventional soldier. Parkour, stealth, awareness and the VOID abilities are central; direct combat is optional.
 
 ## 3. City and world structure
+
+**District-based world rule:** FREEFALL is an open world organised into five distinct districts. The map is radial/circular with concentric ring roads and routes radiating between districts. Preserve the developer's existing map references; do not replace this with a rectangular grid. See docs/world/CITY_AND_DISTRICT_DESIGN_BIBLE.md and docs/production/AAA_QUALITY_VISION_AND_IMPLEMENTATION.md.
 
 The city is currently **unnamed**. Its layout is circular/radial, with concentric ring roads and routes radiating between districts. Do not replace this with a rectangular grid layout. Refer to the map pictures.
 
@@ -212,7 +217,16 @@ Planned endings:
 
 Stealth/loud behaviour should influence context, not operate as a simplistic binary meter.
 
-## 13. Current technical prototype
+## 13. Creative production documentation
+
+The approved creative direction and implementation plan are documented in:
+- docs/production/AAA_QUALITY_VISION_AND_IMPLEMENTATION.md
+- docs/world/CITY_AND_DISTRICT_DESIGN_BIBLE.md
+- docs/production/TOOLS_ASSETS_AND_REFERENCE_LIBRARY.md
+
+These documents describe target features and implementation concepts; they do not mean those features have been built or tested.
+
+## 14. Current technical prototype
 
 Claude's updated one-click Roblox Studio Command Bar setup script is now preserved in GitHub at `src/prototype/setup/FreefallSetup.commandbar.lua`. Its embedded scripts have also been extracted into individual source files:
 
