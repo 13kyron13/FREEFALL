@@ -1,3 +1,17 @@
+## 2026-12-06 — Prototype 0.6 first-person viewmodel foundation
+
+**Change**
+- Added `src/prototype/client/FirstPersonViewmodel.client.lua`, a separate client-only camera viewmodel.
+- Added procedural idle sway, running/sprinting arm swing, airborne arm lift and landing response.
+- Established the first-person visual language: clean light sleeves with red gloves/cuffs, keeping movement grounded and athletic. VOID effects will be added as a separate visual layer later.
+- Updated the Command Bar installer to create the new LocalScript and updated the in-game version label to Prototype 0.6.
+- Kept the extracted MovementController and installer-embedded copy synchronised.
+
+**Testing**
+- Static source/installer consistency checks only. Roblox Studio runtime testing is still required for arm placement, camera clipping, respawn, R6/R15 compatibility and performance. This is a first procedural animation pass, not a final authored animation set.
+
+---
+
 ## 2026-12-06 — Delayed ground momentum cap
 
 **Change**
