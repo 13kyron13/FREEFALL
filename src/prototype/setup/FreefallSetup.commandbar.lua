@@ -629,6 +629,11 @@ for i = 1, 8 do
 		Vector3.new(782 + i * 4, 31.06, 300), coursePalette.amber, Enum.Material.Neon)
 	ghost(stripe)
 end
+-- Catalyst-style springboard: run into the marked panel to launch across the gap.
+local springboardPanel = part(rooftopCourse, "SpringboardPanel", Vector3.new(1, 8, 12), Vector3.new(830, 35, 300), coursePalette.red, Enum.Material.Neon)
+CollectionService:AddTag(springboardPanel, "Springboard")
+springboardPanel:SetAttribute("FREEFALLSpringboard", true)
+
 -- Wall-run corridor across the gap. The parallel walls sit close enough for the controller's side casts.
 part(rooftopCourse, "WallRunLeft", Vector3.new(28, 12, 2), Vector3.new(770, 30, 296), coursePalette.red, Enum.Material.Metal)
 part(rooftopCourse, "WallRunRight", Vector3.new(28, 12, 2), Vector3.new(770, 30, 304), coursePalette.red, Enum.Material.Metal)
@@ -988,8 +993,8 @@ local movement = installScript("LocalScript", "MovementController", clientRoot, 
 -- Controls
 --   WASD         move
 --   SHIFT        sprint (speed builds up to SprintSpeed)
---   SPACE        jump. Hold it while running at a low obstacle to vault or mantle it.
---                On a zipline: jump off. While wall-running: wall-jump.
+--   SPACE        jump / vault / mantle / climb from a ledge; jump off a zipline or wall-run.
+--   A / D        shimmy left / right while hanging from a ledge.
 --   C            slide (or let go of a ledge / zipline)
 --   Q (hold)     Blink: aim, release to teleport
 --   E            Pull: yank yourself to the highlighted ledge or surface
@@ -998,8 +1003,7 @@ local movement = installScript("LocalScript", "MovementController", clientRoot, 
 -- Wall-run: while airborne and moving fast, get within a few studs of a wall and keep a
 --   movement key held. Press SPACE during a wall-run (or just after) to wall-jump.
 -- Ledge grab: jump toward a ledge within reach and you catch it automatically, as long as
---   you're looking at it. While hanging, face the ledge and hold a movement key or press
---   SPACE to climb up, or press C to drop.
+--   you're looking at it. While hanging, A/D shimmy along the ledge; W/SPACE climbs, C drops.
 -- Zipline: jump into a cable (or press SPACE with one within reach) to ride it. SPACE jumps off, C drops.
 
 local Players = game:GetService("Players")
@@ -1068,8 +1072,7 @@ local CONFIG = {
 	Acceleration = 9, -- normal ground acceleration; unchanged
 	AirAcceleration = 1.5, -- much slower speed build-up while airborne; momentum remains uncapped
 	AccelerationFalloff = 0.5,
-	GroundMomentumCap = 30, -- sustained ground movement settles back to normal sprint speed
-	GroundMomentumCapDelay = 1.0, -- airborne/wall movement and quick jump chains keep uncapped momentum
+	GroundMomentumCap = 30, -- ordinary ground contact immediately clamps horizontal speed
 	Deceleration = 34, -- gentler ground slowdown so speed does not disappear immediately
 	AirDeceleration = 2.5, -- preserve most horizontal momentum while airborne
 	JumpSpeedBoost = 1.8, -- horizontal speed multiplier for jumps taken at speed (keeps distance with a shorter hang time)
@@ -1156,7 +1159,6 @@ local slideDirection = Vector3.zero
 local slideInitialSpeed = 0
 local lastSlideEnd = 0
 local currentSpeed = CONFIG.WalkSpeed
-local groundedSince = nil -- starts only during continuous, non-wall ground contact
 local jumpBoost = 1
 
 local wallRunning = false
@@ -1183,6 +1185,8 @@ local hangData = nil
 local hangStart = 0
 local hangMove = nil
 local lastSpringboardAt = -10
+local ridingMover = nil
+local previousMoverCFrame = nil
 local vaultCooldownUntil = 0
 local ledgeCooldownUntil = 0
 
@@ -1382,13 +1386,11 @@ local function startSlide()
 	slideStartTime = os.clock()
 	slideDirection = flat.Unit
 	slideInitialSpeed = flat.Magnitude
-	groundedSince = nil -- a slide starts a fresh ground-cap delay when it ends
 end
 
 local function stopSlide(endSpeed)
 	sliding = false
 	lastSlideEnd = os.clock()
-	groundedSince = nil -- restart the one-second ground timer after sliding
 	-- Carry the slide's speed forward. If Shift is still held, update() accelerates
 	-- back up to sprint speed, so sprinting continues after a slide.
 	currentSpeed = endSpeed
@@ -2131,6 +2133,41 @@ local function applyCamera(dt, targetFov, targetCameraY)
 	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(desiredOffset, alpha)
 end
 
+-- Moving platform carry -----------------------------------------------------
+-- WorldAnimator moves anchored Mover parts by updating their CFrame. Roblox does
+-- not consistently carry a locally-owned character with an anchored CFrame mover,
+-- so apply the platform's frame-to-frame transform while the player stands on it.
+local function updateMovingPlatformCarry()
+	if not humanoid or not rootPart or rootPart.Anchored or not isGrounded() then
+		ridingMover = nil
+		previousMoverCFrame = nil
+		return
+	end
+
+	local floorHit = workspace:Raycast(
+		rootPart.Position + Vector3.new(0, 0.25, 0),
+		Vector3.new(0, -(standHeight + 1.25), 0),
+		rayParams
+	)
+	local floorPart = floorHit and floorHit.Instance
+	if not floorPart
+		or not floorPart:IsA("BasePart")
+		or not CollectionService:HasTag(floorPart, "Mover")
+		or floorPart:GetAttribute("MoverKind") ~= "Slide" then
+		ridingMover = nil
+		previousMoverCFrame = nil
+		return
+	end
+
+	local currentCFrame = floorPart.CFrame
+	if ridingMover == floorPart and previousMoverCFrame then
+		local platformDelta = currentCFrame * previousMoverCFrame:Inverse()
+		rootPart.CFrame = platformDelta * rootPart.CFrame
+	end
+	ridingMover = floorPart
+	previousMoverCFrame = currentCFrame
+end
+
 local function update(dt)
 	if not humanoid or not rootPart or humanoid.Health <= 0 then
 		return
@@ -2141,6 +2178,9 @@ local function update(dt)
 		lastAirVelocityY = math.min(lastAirVelocityY, rootPart.AssemblyLinearVelocity.Y)
 	end
 	callAbilities("update", dt, now)
+	if not scripted and not hanging and not zipline then
+		updateMovingPlatformCarry()
+	end
 
 	-- Scripted moves (vault, mantle, climb, pull), ziplines and hanging take over completely
 	if scripted then
@@ -2215,24 +2255,16 @@ local function update(dt)
 		tryStartWallRun(moving)
 	end
 
-	-- Sliding is a temporary momentum-preserving state: it bypasses the cap and
-	-- continually resets the timer. The full one-second delay starts after the slide ends.
-	-- Airborne movement, wall-running and immediate jump chains also remain uncapped.
-	if sliding then
-		groundedSince = nil
-	elseif isGrounded() and not wallRunning then
-		groundedSince = groundedSince or now
-		if now - groundedSince >= CONFIG.GroundMomentumCapDelay then
-			local velocity = rootPart.AssemblyLinearVelocity
-			local flat = Vector3.new(velocity.X, 0, velocity.Z)
-			if flat.Magnitude > CONFIG.GroundMomentumCap then
-				local capped = flat.Unit * CONFIG.GroundMomentumCap
-				rootPart.AssemblyLinearVelocity = Vector3.new(capped.X, velocity.Y, capped.Z)
-			end
-			currentSpeed = math.min(currentSpeed, CONFIG.GroundMomentumCap)
+	-- Ordinary ground contact clamps immediately. Sliding deliberately bypasses
+	-- this rule so slide momentum is conserved; airborne and wall-run momentum remain free.
+	if not sliding and isGrounded() and not wallRunning then
+		local velocity = rootPart.AssemblyLinearVelocity
+		local flat = Vector3.new(velocity.X, 0, velocity.Z)
+		if flat.Magnitude > CONFIG.GroundMomentumCap then
+			local capped = flat.Unit * CONFIG.GroundMomentumCap
+			rootPart.AssemblyLinearVelocity = Vector3.new(capped.X, velocity.Y, capped.Z)
 		end
-	else
-		groundedSince = nil
+		currentSpeed = math.min(currentSpeed, CONFIG.GroundMomentumCap)
 	end
 
 	if not sliding then
@@ -2343,7 +2375,6 @@ local function onCharacterAdded(character)
 		rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
 		currentSpeed = launch.Magnitude
 		jumpBoost = 1
-		groundedSince = nil
 		playMovementSound("Jump")
 	end)
 	currentSpeed = CONFIG.WalkSpeed
@@ -2455,6 +2486,7 @@ RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Val
 		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, totalRoll)
 	end
 end)
+
 ]=====])
 
 installScript("ModuleScript", "Abilities", movement, [=====[
