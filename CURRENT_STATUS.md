@@ -289,3 +289,11 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - What is the final name of the game? FREEFALL is a working title.
 - What is the final visual style guide and colour palette?
 - What is the eventual Roblox project/source synchronisation workflow (for example, whether to adopt Rojo)?
+
+
+## 2026-12-06 — Zipline and version-display update
+
+- Zipline detection has been hardened with a generated-folder fallback, endpoint validation, live endpoint positions, more frequent refresh, and a 12-stud catch radius.
+- Added a small, background-free top-left version label: **FREEFALL | Prototype 0.1**, with 50% text transparency.
+- Sprint remains tuned to 34 studs/s with the original acceleration curve; momentum-retention tuning remains in place.
+- **Not yet verified in Roblox Studio.** Follow the zipline and movement test checklist in `src/prototype/README.md`.
