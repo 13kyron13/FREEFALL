@@ -784,7 +784,7 @@ spawn.CFrame = CFrame.new(spawn.Position) * CFrame.Angles(0, math.rad(-90), 0)
 local serverRoot = newOwnedFolder("FREEFALL_PrototypeScripts", ServerScriptService)
 local clientRoot = newOwnedFolder("FREEFALL_PrototypeClient", StarterPlayerScripts)
 
-local oldViewmodel = StarterPlayerScripts:FindFirstChild("FirstPersonViewmodel")
+local oldViewmodel = clientRoot:FindFirstChild("FirstPersonViewmodel")
 if oldViewmodel then oldViewmodel:Destroy() end
 
 local function installScript(className, name, parent, source)
@@ -2235,10 +2235,10 @@ end
 -- Setup and input ----------------------------------------------------------
 
 local function onCharacterAdded(character)
-	local oldAudio = character:FindFirstChild("FREEFALLMovementAudio")
-	if oldAudio then oldAudio:Destroy() end
 	humanoid = character:WaitForChild("Humanoid")
 	rootPart = character:WaitForChild("HumanoidRootPart")
+	local oldAudio = rootPart:FindFirstChild("FREEFALLMovementAudio")
+	if oldAudio then oldAudio:Destroy() end
 	rayParams.FilterDescendantsInstances = { character }
 	standHeight = humanoid.HipHeight + rootPart.Size.Y / 2
 
