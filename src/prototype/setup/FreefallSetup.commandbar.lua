@@ -1770,8 +1770,12 @@ local function update(dt)
 		-- letting the default character controller kill the run's momentum immediately.
 		if not isGrounded() and not moving then
 			local v = rootPart.AssemblyLinearVelocity
-			local retained = math.exp(-CONFIG.AirDeceleration * dt)
-			rootPart.AssemblyLinearVelocity = Vector3.new(v.X * retained, v.Y, v.Z * retained)
+			local flat = Vector3.new(v.X, 0, v.Z)
+			if flat.Magnitude > 0 then
+				local retainedSpeed = math.max(0, flat.Magnitude - CONFIG.AirDeceleration * dt)
+				local retained = flat.Unit * retainedSpeed
+				rootPart.AssemblyLinearVelocity = Vector3.new(retained.X, v.Y, retained.Z)
+			end
 		end
 
 		if isGrounded() then
