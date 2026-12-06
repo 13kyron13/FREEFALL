@@ -81,11 +81,11 @@ end
 
 local CONFIG = {
 	WalkSpeed = 14,
-	SprintSpeed = 34, -- increased top speed; acceleration rate remains unchanged
+	SprintSpeed = 30, -- reduced normal sprint target
 	Acceleration = 9, -- normal ground acceleration; unchanged
-	AirAcceleration = 3, -- slower speed build-up while airborne; momentum is still uncapped
+	AirAcceleration = 1.5, -- much slower speed build-up while airborne; momentum remains uncapped
 	AccelerationFalloff = 0.5,
-	GroundMomentumCap = 34, -- sustained ground movement settles back to normal sprint speed
+	GroundMomentumCap = 30, -- sustained ground movement settles back to normal sprint speed
 	GroundMomentumCapDelay = 1.0, -- airborne/wall movement and quick jump chains keep uncapped momentum
 	Deceleration = 34, -- gentler ground slowdown so speed does not disappear immediately
 	AirDeceleration = 2.5, -- preserve most horizontal momentum while airborne
