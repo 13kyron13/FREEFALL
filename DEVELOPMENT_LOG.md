@@ -2,6 +2,21 @@
 
 Chronological record of meaningful project changes. New entries go at the top.
 
+## 2026-12-06 — Zipline reliability and momentum tuning
+
+**Change**
+- Increased sprint top speed from 26 to 34 while preserving the existing acceleration value and falloff curve.
+- Reduced ground deceleration and added gentler airborne deceleration plus horizontal momentum retention when no directional input is held.
+- Increased slide and wall-run speed limits to better match the faster sprint pace.
+- Made zipline catches more forgiving by checking both the character centre and raised-hand position, increasing the catch radius, and guarding against zero-length cable segments.
+- Synchronized the extracted MovementController and the installer-embedded copy.
+
+**Testing**
+- Source-level consistency checks only. No Roblox Studio runtime test has been performed.
+- Developer testing is required to confirm zipline attachment, ride direction, detach behaviour, sprint feel, air momentum and landing transitions.
+
+---
+
 ## 2026-12-05 — Prototype 0.1 audit: ability isolation and older-prototype check
 
 **Change**
