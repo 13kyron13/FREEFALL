@@ -1,7 +1,7 @@
 # FREEFALL — Current Status
 
 Last updated: 2026-12-06  
-Status: Prototype 0.5 implementation committed; Roblox Studio validation pending  
+Status: Prototype 0.5 movement updates committed; Roblox Studio validation pending  
 Developer: Solo
 
 This file is the quick hand-off reference for any contributor. The latest GitHub version takes priority over chat history.
@@ -12,10 +12,14 @@ This file is the quick hand-off reference for any contributor. The latest GitHub
 - **Prototype 0.3:** procedural movement poses, camera feedback and jump/slide/vault/landing sound cues implemented.
 - **Prototype 0.4:** Rooftop Run course, traversal challenges, moving platform, zipline, checkpoint and finish arch implemented.
 - **Prototype 0.5:** skyline/rooftop/industrial environment dressing and lighting pass implemented.
+- Catalyst-style springboard launch surfaces and A/D ledge shimmy controls are implemented in the movement controller.
+- Ordinary ground contact now immediately clamps horizontal speed to 30 studs/s. Sliding remains exempt and preserves its incoming momentum.
+- Moving-platform carry is implemented client-side for tagged sliding `Mover` platforms.
+- The Rooftop Run installer now adds a marked `SpringboardPanel` between the slide and machinery roofs.
 - The in-game version label now reads **Prototype 0.5**.
 - **Runtime status:** these changes are committed but have not yet been tested in Roblox Studio. Installer, physics, sound playback, checkpoint respawn, avatar pose compatibility and performance all need developer verification.
 
-Immediate priority: run the updated Command Bar installer in a separate test place, complete the checklist in `src/prototype/README.md`, and report any Output errors or traversal problems.
+Immediate priority: run the updated Command Bar installer in a separate test place, then test springboarding, ledge shimmy, immediate landing caps, slide momentum exemption and moving-platform carry. Complete the checklist in `src/prototype/README.md` and report Output errors or traversal problems.
 
 ## 1. Project identity
 
@@ -356,3 +360,14 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - **Springboarding:** Catalyst-inspired launch surfaces are activated by tagging a BasePart or Model `Springboard`, or setting `FREEFALLSpringboard = true`. Requires at least 12 studs/s approach speed; launch uses 58 studs/s upward velocity and retains 88% horizontal momentum (minimum 30 studs/s).
 - **Ledge shimmy:** While hanging, A moves left and D moves right relative to the camera. The move is only allowed when the next wall/ledge is detected at a similar height. W or Space climbs; C drops.
 - The installer embeds the same MovementController source as the standalone file. These additions have not yet been runtime-tested in Studio.
+
+
+## 2026-12-06 — Springboard, shimmy, immediate ground cap and platform carry
+
+- Springboard surfaces use the Catalyst-inspired contact launch already present in the controller; the installer now places a clearly marked `SpringboardPanel` on Rooftop Run.
+- Ledge shimmy uses A/D, with W/Space to climb and C to drop; existing ledge-continuity checks remain in place.
+- Removed the one-second ground timer. Ordinary grounded movement now immediately clamps horizontal velocity and the movement speed state to 30 studs/s.
+- Sliding remains exempt from the ground cap and continues to preserve its incoming momentum. Airborne and wall-running momentum remain uncapped.
+- Added local frame-delta carry for players standing on tagged sliding `Mover` platforms.
+- Synchronized the standalone controller with the embedded installer copy.
+- Static source checks only; Roblox Studio runtime verification is still required.
