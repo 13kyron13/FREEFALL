@@ -748,6 +748,35 @@ local CollectionService = game:GetService("CollectionService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local GAME_VERSION = "Prototype 0.1"
+
+local function createVersionDisplay()
+	local playerGui = player:WaitForChild("PlayerGui")
+	local existing = playerGui:FindFirstChild("FREEFALLVersionDisplay")
+	if existing then existing:Destroy() end
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "FREEFALLVersionDisplay"
+	screenGui.ResetOnSpawn = false
+	screenGui.DisplayOrder = 20
+	screenGui.Parent = playerGui
+	local label = Instance.new("TextLabel")
+	label.Name = "VersionLabel"
+	label.BackgroundTransparency = 1
+	label.BorderSizePixel = 0
+	label.Position = UDim2.fromOffset(12, 8)
+	label.Size = UDim2.fromOffset(190, 18)
+	label.Font = Enum.Font.Gotham
+	label.Text = "FREEFALL | " .. GAME_VERSION
+	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.TextSize = 12
+	label.TextTransparency = 0.5
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextYAlignment = Enum.TextYAlignment.Center
+	label.TextStrokeTransparency = 1
+	label.Parent = screenGui
+end
+task.spawn(createVersionDisplay)
+
 -- The VOID abilities are not part of the Rooftops core. If that module fails to load or throws an
 -- error, it is switched off (with a warning in the Output window) and movement keeps working.
 local abilitiesOk, Abilities = pcall(require, script:WaitForChild("Abilities"))
@@ -825,7 +854,7 @@ local CONFIG = {
 	ClimbDuration = 0.5,
 	ClimbExitSpeed = 8, -- forward speed when you finish climbing or mantling
 
-	ZiplineGrabRadius = 8, -- generous catch radius, checked from both the player and raised hands
+	ZiplineGrabRadius = 12, -- generous catch radius, checked from both the player and raised hands
 	ZiplineHang = 3.2, -- how far below the cable your centre hangs
 	ZiplineSpeed = 52, -- faster traversal to match the increased sprint speed
 	ZiplineAcceleration = 22,
@@ -1435,16 +1464,36 @@ end
 
 local function refreshZiplines()
 	ziplines = {}
-	for _, model in ipairs(CollectionService:GetTagged("Zipline")) do
-		local a = model:FindFirstChild("A")
-		local b = model:FindFirstChild("B")
-		if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
-			table.insert(ziplines, { a = a.Position, b = b.Position })
+	local candidates = CollectionService:GetTagged("Zipline")
+	local seen = {}
+	for _, root in ipairs(workspace:GetChildren()) do
+		if root:GetAttribute("FREEFALLGenerated") == true
+			and string.sub(root.Name, 1, #"FREEFALL_PrototypeWorld") == "FREEFALL_PrototypeWorld" then
+			local folder = root:FindFirstChild("Ziplines")
+			if folder then
+				for _, descendant in ipairs(folder:GetDescendants()) do
+					if descendant:IsA("Model") and string.sub(descendant.Name, 1, 7) == "Zipline" then
+						table.insert(candidates, descendant)
+					end
+				end
+			end
+		end
+	end
+	for _, model in ipairs(candidates) do
+		if model:IsA("Model") and not seen[model] then
+			seen[model] = true
+			local a = model:FindFirstChild("A", true)
+			local b = model:FindFirstChild("B", true)
+			if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
+				table.insert(ziplines, { model = model, aPart = a, bPart = b })
+			else
+				warn("[FREEFALL] Ignoring zipline without valid A/B endpoints: " .. model:GetFullName())
+			end
 		end
 	end
 	if #ziplines ~= lastZiplineCount then
 		lastZiplineCount = #ziplines
-		print("[FREEFALL] ziplines found: " .. #ziplines)
+		print("[FREEFALL] usable ziplines found: " .. #ziplines)
 	end
 end
 
@@ -1459,71 +1508,58 @@ local function closestOnSegment(point, a, b)
 end
 
 local function tryZipline(now, allowGrounded)
-	if zipline or scripted or hanging or wallRunning or sliding or now < ziplineCooldownUntil then
-		return false
-	end
-	if isGrounded() and not allowGrounded then
-		return false
-	end
-	-- Re-scan about once a second so ziplines that replicate late are still picked up
+	if zipline or scripted or hanging or wallRunning or sliding or now < ziplineCooldownUntil then return false end
+	if isGrounded() and not allowGrounded then return false end
 	if now >= ziplineRefreshAt then
-		ziplineRefreshAt = now + 1
+		ziplineRefreshAt = now + 0.5
 		refreshZiplines()
 	end
-	if #ziplines == 0 then
-		return false
-	end
-
+	if #ziplines == 0 then return false end
 	local body = rootPart.Position
 	local hands = body + Vector3.new(0, CONFIG.ZiplineHang, 0)
-	local bestLine = nil
-	local bestPoint = nil
+	local bestLine, bestPoint = nil, nil
 	local bestDistance = CONFIG.ZiplineGrabRadius
 	for _, line in ipairs(ziplines) do
-		-- Check both the character centre and raised-hand position. This is more forgiving
-		-- when approaching a sloped cable or catching it during a jump.
-		local bodyPoint = closestOnSegment(body, line.a, line.b)
-		local handPoint = closestOnSegment(hands, line.a, line.b)
-		local bodyDistance = (bodyPoint - body).Magnitude
-		local handDistance = (handPoint - hands).Magnitude
-		local point, distance = bodyPoint, bodyDistance
-		if handDistance < bodyDistance then
-			point, distance = handPoint, handDistance
-		end
-		if distance < bestDistance then
-			bestDistance = distance
-			bestLine = line
-			bestPoint = point
+		if line.model.Parent and line.aPart.Parent and line.bPart.Parent then
+			local a, b = line.aPart.Position, line.bPart.Position
+			if (b - a).Magnitude > 0.1 then
+				local bodyPoint = closestOnSegment(body, a, b)
+				local handPoint = closestOnSegment(hands, a, b)
+				local bodyDistance = (bodyPoint - body).Magnitude
+				local handDistance = (handPoint - hands).Magnitude
+				local point, distance = bodyPoint, bodyDistance
+				if handDistance < bodyDistance then point, distance = handPoint, handDistance end
+				if distance < bestDistance then
+					bestDistance = distance
+					bestLine = { a = a, b = b }
+					bestPoint = point
+				end
+			end
 		end
 	end
-	if not bestLine then
-		return false
-	end
-
-	-- Ride in the direction you're travelling or facing
+	if not bestLine then return false end
 	local velocity = rootPart.AssemblyLinearVelocity
 	local reference = Vector3.new(velocity.X, 0, velocity.Z)
 	if reference.Magnitude < 3 then
 		local look = camera.CFrame.LookVector
 		reference = Vector3.new(look.X, 0, look.Z)
+		if reference.Magnitude < 0.05 then
+			local rootLook = rootPart.CFrame.LookVector
+			reference = Vector3.new(rootLook.X, 0, rootLook.Z)
+		end
 	end
-	local from = bestLine.a
-	local to = bestLine.b
-	if (to - from):Dot(reference) < 0 then
-		from = bestLine.b
-		to = bestLine.a
-	end
-	local direction = (to - from).Unit
-	local startDistance = (bestPoint - from):Dot(direction)
-
+	local from, to = bestLine.a, bestLine.b
+	if (to - from):Dot(reference) < 0 then from, to = to, from end
+	local cable = to - from
+	local length = cable.Magnitude
+	if length < 0.1 then return false end
+	local direction = cable / length
+	local startDistance = math.clamp((bestPoint - from):Dot(direction), 0, length)
+	local entrySpeed = velocity:Dot(direction)
 	zipline = {
-		from = from,
-		dir = direction,
-		len = (to - from).Magnitude,
-		s = startDistance,
-		speed = math.clamp(velocity:Dot(direction), CONFIG.ZiplineMinEntrySpeed, CONFIG.ZiplineSpeed),
-		startPos = rootPart.Position, -- we glide from here up to the cable over a moment
-		blend = 0,
+		from = from, dir = direction, len = length, s = startDistance,
+		speed = math.clamp(math.max(entrySpeed, CONFIG.ZiplineMinEntrySpeed), CONFIG.ZiplineMinEntrySpeed, CONFIG.ZiplineSpeed),
+		startPos = rootPart.Position, blend = 0,
 	}
 	humanoid.Jump = false
 	sliding = false
