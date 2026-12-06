@@ -556,6 +556,223 @@ zipline(at(-22, 102, -37), at(0, 49.5, 0), 97, 45) -- Landmark tower -> plaza py
 zipline(at(-34, 48, 36), at(-64, 62, -68), 43, 57) -- Old City water tower -> Heights tower
 zipline(at(131, 76, -150), at(110, 50, 82), 71, 45) -- Crane jib -> Authority keep roof
 
+
+-- 5f. Prototype 0.4/0.5 rooftop route and visual environment -----------------
+-- A dedicated, readable traversal line that exercises the movement systems.
+local rooftopCourse = newFolder("RooftopCourse", worldRoot)
+local courseBackdrop = newFolder("RooftopBackdrop", worldRoot)
+local courseGround = part(courseBackdrop, "DistrictFoundation", Vector3.new(650, 8, 330), Vector3.new(850, -35, 300), Color3.fromRGB(32, 39, 49), Enum.Material.Concrete)
+
+local coursePalette = {
+	white = Color3.fromRGB(220, 230, 238),
+	glass = Color3.fromRGB(75, 112, 139),
+	dark = Color3.fromRGB(39, 48, 60),
+	metal = Color3.fromRGB(75, 87, 100),
+	red = Color3.fromRGB(220, 72, 65),
+	cyan = Color3.fromRGB(55, 220, 235),
+	amber = Color3.fromRGB(255, 177, 65),
+}
+local function courseDeck(name, x, topY, z, width, depth, color)
+	local deck = part(rooftopCourse, name, Vector3.new(width, 2, depth), Vector3.new(x, topY - 1, z), color or coursePalette.white, Enum.Material.Concrete)
+	deck:SetAttribute("CourseSurface", true)
+	-- Thin luminous edge strips make platform boundaries readable at speed.
+	for _, side in ipairs({ -1, 1 }) do
+		local strip = part(rooftopCourse, name .. "_Edge" .. side, Vector3.new(width, 0.18, 0.22),
+			Vector3.new(x, topY + 0.1, z + side * (depth / 2 - 0.2)), coursePalette.cyan, Enum.Material.Neon)
+		ghost(strip)
+	end
+	return deck
+end
+local function courseObstacle(name, x, topY, z, sx, sy, sz, color)
+	return part(rooftopCourse, name, Vector3.new(sx, sy, sz), Vector3.new(x, topY + sy / 2, z), color or coursePalette.red, Enum.Material.Metal)
+end
+local function rooftopUnit(parent, name, position, size)
+	local unit = part(parent, name, size, position, coursePalette.metal, Enum.Material.Metal)
+	local vent = part(parent, name .. "_Vent", Vector3.new(size.X * 0.7, 0.12, size.Z * 0.7),
+		position + Vector3.new(0, size.Y / 2 + 0.08, 0), coursePalette.dark, Enum.Material.Metal)
+	for n = 1, 3 do
+		local slat = part(parent, name .. "_Slat" .. n, Vector3.new(size.X * 0.55, 0.08, 0.12),
+			position + Vector3.new(0, size.Y / 2 + 0.16, (n - 2) * 0.28), coursePalette.cyan, Enum.Material.Neon)
+		ghost(slat)
+	end
+	return unit
+end
+
+-- The route is intentionally linear and legible for the first traversal playtest.
+local course = {
+	{ 620, 26, 300, "StartRoof" },
+	{ 680, 30, 300, "VaultRoof" },
+	{ 740, 34, 300, "WallRunRoof" },
+	{ 800, 30, 300, "SlideRoof" },
+	{ 860, 38, 300, "MachineryRoof" },
+	{ 920, 34, 300, "MovingPlatformRoof" },
+	{ 980, 42, 300, "ZiplineRoof" },
+	{ 1040, 38, 300, "OldCityRoof" },
+	{ 1100, 46, 300, "FinishRoof" },
+}
+for index, entry in ipairs(course) do
+	local x, topY, z, name = entry[1], entry[2], entry[3], entry[4]
+	courseDeck(name, x, topY, z, 48, 34, index % 2 == 0 and coursePalette.white or coursePalette.glass)
+	-- Small roof structures provide cover and a sense of scale without blocking the run line.
+	if index == 2 or index == 5 or index == 8 then
+		rooftopUnit(rooftopCourse, name .. "_HVAC", Vector3.new(x - 12, topY + 1.8, z + 10), Vector3.new(7, 3.4, 5))
+		rooftopUnit(rooftopCourse, name .. "_Vent", Vector3.new(x + 13, topY + 1.1, z - 10), Vector3.new(4, 2, 4))
+	end
+end
+
+-- Vault practice: low, clearly visible obstacles on the approach roofs.
+courseObstacle("VaultBarrier_A", 691, 30, 300, 2.2, 2.4, 10)
+courseObstacle("VaultBarrier_B", 873, 38, 300, 2.2, 2.2, 8)
+-- Slide runway: contrasting floor chevrons and a wide, unobstructed landing zone.
+for i = 1, 8 do
+	local stripe = part(rooftopCourse, "SlideRunwayStripe" .. i, Vector3.new(0.22, 0.06, 22),
+		Vector3.new(782 + i * 4, 31.06, 300), coursePalette.amber, Enum.Material.Neon)
+	ghost(stripe)
+end
+-- Wall-run corridor across the gap. The parallel walls sit close enough for the controller's side casts.
+part(rooftopCourse, "WallRunLeft", Vector3.new(28, 12, 2), Vector3.new(770, 30, 296), coursePalette.red, Enum.Material.Metal)
+part(rooftopCourse, "WallRunRight", Vector3.new(28, 12, 2), Vector3.new(770, 30, 304), coursePalette.red, Enum.Material.Metal)
+for _, x in ipairs({ 760, 770, 780 }) do
+	for _, z in ipairs({ 294.8, 305.2 }) do
+		local marker = part(rooftopCourse, "WallRunMarker", Vector3.new(2, 0.3, 0.25), Vector3.new(x, 35.8, z), coursePalette.amber, Enum.Material.Neon)
+		ghost(marker)
+	end
+end
+
+-- Moving platform over the next gap; the mover is handled by the existing WorldAnimator.
+local movingDeck = part(rooftopCourse, "RooftopMovingPlatform", Vector3.new(14, 1.2, 14), Vector3.new(950, 37.4, 300), coursePalette.amber, Enum.Material.Metal)
+slider(movingDeck, Vector3.new(0, 0, 8), 7.5, 0, false)
+-- Zipline takes the player from the taller roof to the lower roof; endpoints are tagged by zipline().
+zipline(Vector3.new(987, 56, 300), Vector3.new(1045, 50, 300), 42, 38)
+
+-- Rooftop route guidance and a finish arch.
+local function courseBeacon(name, position, color, textValue)
+	local post = part(rooftopCourse, name .. "_Post", Vector3.new(0.5, 7, 0.5), position + Vector3.new(0, 3.5, 0), coursePalette.dark, Enum.Material.Metal)
+	local lamp = part(rooftopCourse, name .. "_Lamp", Vector3.new(1.2, 1.2, 1.2), position + Vector3.new(0, 7.2, 0), color, Enum.Material.Neon)
+	ghost(lamp)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = name .. "_Label"
+	gui.Size = UDim2.fromOffset(170, 34)
+	gui.StudsOffset = Vector3.new(0, 2, 0)
+	gui.AlwaysOnTop = true
+	gui.Parent = lamp
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.GothamBold
+	label.Text = textValue
+	label.TextColor3 = color
+	label.TextScaled = true
+	label.TextStrokeTransparency = 0.35
+	label.Parent = gui
+	return post
+end
+courseBeacon("CourseStart", Vector3.new(604, 26, 300), coursePalette.cyan, "ROOFTOP RUN")
+courseBeacon("CourseCheckpoint", Vector3.new(904, 34, 300), coursePalette.amber, "KEEP MOVING")
+courseBeacon("CourseFinish", Vector3.new(1122, 46, 300), coursePalette.cyan, "FINISH")
+-- A simple finish arch frames the endpoint.
+for _, z in ipairs({ 288, 312 }) do
+	part(rooftopCourse, "FinishArchPost", Vector3.new(1.5, 10, 1.5), Vector3.new(1120, 51, z), coursePalette.dark, Enum.Material.Metal)
+end
+part(rooftopCourse, "FinishArchTop", Vector3.new(2, 1.5, 26), Vector3.new(1120, 56.5, 300), coursePalette.cyan, Enum.Material.Neon)
+
+-- Skyline dressing: a restrained mix of glass towers, concrete blocks and industrial silhouettes.
+local function skylineTower(name, x, z, width, depth, height, tint, industrial)
+	local shell = part(courseBackdrop, name, Vector3.new(width, height, depth), Vector3.new(x, height / 2 - 2, z),
+		tint, industrial and Enum.Material.Concrete or Enum.Material.Glass)
+	shell.Transparency = industrial and 0 or 0.28
+	-- Vertical corner ribs.
+	for _, sx in ipairs({ -1, 1 }) do
+		local rib = part(courseBackdrop, name .. "_Rib", Vector3.new(0.7, height, 0.7),
+			Vector3.new(x + sx * (width / 2 + 0.2), height / 2 - 2, z - depth / 2), coursePalette.dark, Enum.Material.Metal)
+		ghost(rib)
+	end
+	-- Repeated window bands on the visible face.
+	for floorIndex = 1, math.floor(height / 9) do
+		local y = floorIndex * 9 - 2
+		local window = part(courseBackdrop, name .. "_WindowBand", Vector3.new(width * 0.72, 3.2, 0.18),
+			Vector3.new(x, y, z - depth / 2 - 0.12), Color3.fromRGB(95, 160, 190), Enum.Material.Glass)
+		window.Transparency = 0.18
+		ghost(window)
+		if floorIndex % 3 == 0 then
+			local light = part(courseBackdrop, name .. "_LightBand", Vector3.new(width * 0.82, 0.16, 0.22),
+				Vector3.new(x, y + 2.1, z - depth / 2 - 0.2), coursePalette.cyan, Enum.Material.Neon)
+			ghost(light)
+		end
+	end
+	local roof = part(courseBackdrop, name .. "_Roofline", Vector3.new(width + 2, 1, depth + 2),
+		Vector3.new(x, height - 1.5, z), coursePalette.dark, Enum.Material.Metal)
+	rooftopUnit(courseBackdrop, name .. "_Plant", Vector3.new(x, height + 1, z), Vector3.new(8, 3, 8))
+	return shell
+end
+skylineTower("Skyline_Heights_A", 650, 205, 48, 46, 92, Color3.fromRGB(165, 190, 210), false)
+skylineTower("Skyline_Heights_B", 790, 195, 54, 50, 112, Color3.fromRGB(135, 166, 190), false)
+skylineTower("Skyline_Heights_C", 930, 205, 44, 48, 78, Color3.fromRGB(175, 194, 207), false)
+skylineTower("Skyline_Heights_D", 1080, 205, 58, 52, 100, Color3.fromRGB(150, 177, 198), false)
+skylineTower("Skyline_Industrial_A", 690, 395, 58, 48, 66, Color3.fromRGB(78, 88, 96), true)
+skylineTower("Skyline_Industrial_B", 850, 400, 66, 52, 82, Color3.fromRGB(92, 94, 98), true)
+skylineTower("Skyline_Industrial_C", 1010, 398, 58, 48, 72, Color3.fromRGB(78, 88, 96), true)
+-- Pipes, ducts and distant industrial stacks add a distinct silhouette.
+for i = 1, 4 do
+	local pipe = part(courseBackdrop, "IndustrialPipe" .. i, Vector3.new(3, 2, 150),
+		Vector3.new(620 + i * 22, 7 + i * 2, 400), coursePalette.metal, Enum.Material.Metal)
+	pipe.CFrame = CFrame.new(pipe.Position) * CFrame.Angles(0, 0, math.rad((i % 2 == 0) and 8 or -8))
+end
+for i, x in ipairs({ 760, 880, 1000 }) do
+	cylinder(courseBackdrop, "IndustrialStack" .. i, 8, 48, Vector3.new(x, 22, 430), coursePalette.dark, Enum.Material.Metal)
+	local glow = part(courseBackdrop, "StackBeacon" .. i, Vector3.new(1.2, 1.2, 1.2), Vector3.new(x, 47, 430), coursePalette.amber, Enum.Material.Neon)
+	ghost(glow)
+end
+
+-- Lighting pass: cool city shadows, warm late-day sky and restrained neon bloom.
+Lighting.ClockTime = 17.4
+Lighting.Brightness = 2
+Lighting.Ambient = Color3.fromRGB(78, 91, 112)
+Lighting.OutdoorAmbient = Color3.fromRGB(112, 126, 145)
+Lighting.FogColor = Color3.fromRGB(113, 137, 158)
+Lighting.FogStart = 220
+Lighting.FogEnd = 1250
+Lighting.EnvironmentDiffuseScale = 0.45
+Lighting.EnvironmentSpecularScale = 0.7
+local function replaceOwnedLightingEffect(className, name)
+	local existing = Lighting:FindFirstChild(name)
+	if existing then
+		if existing:GetAttribute(GENERATED_ATTRIBUTE) == true then
+			existing:Destroy()
+		else
+			error("FREEFALL refused to replace unowned Lighting effect: " .. existing:GetFullName())
+		end
+	end
+	local effect = Instance.new(className)
+	effect.Name = name
+	effect:SetAttribute(GENERATED_ATTRIBUTE, true)
+	effect.Parent = Lighting
+	return effect
+end
+local atmosphere = replaceOwnedLightingEffect("Atmosphere", "FREEFALL_Atmosphere")
+atmosphere.Density = 0.28
+atmosphere.Offset = 0.08
+atmosphere.Color = Color3.fromRGB(190, 211, 229)
+atmosphere.Decay = Color3.fromRGB(82, 104, 128)
+atmosphere.Glare = 0.12
+atmosphere.Haze = 1.3
+local bloom = replaceOwnedLightingEffect("BloomEffect", "FREEFALL_Bloom")
+bloom.Intensity = 0.32
+bloom.Size = 24
+bloom.Threshold = 1.15
+local colorGrade = replaceOwnedLightingEffect("ColorCorrectionEffect", "FREEFALL_ColorGrade")
+colorGrade.Brightness = -0.025
+colorGrade.Contrast = 0.12
+colorGrade.Saturation = -0.08
+colorGrade.TintColor = Color3.fromRGB(218, 232, 255)
+local sunRays = replaceOwnedLightingEffect("SunRaysEffect", "FREEFALL_SunRays")
+sunRays.Intensity = 0.045
+sunRays.Spread = 0.78
+
+-- Start directly on the new course; the original plaza and training lane remain available.
+spawn.Position = Vector3.new(612, 27.5, 300)
+spawn.CFrame = CFrame.new(spawn.Position) * CFrame.Angles(0, math.rad(-90), 0)
+
 -- 6. Scripts --------------------------------------------------------------------
 local serverRoot = newOwnedFolder("FREEFALL_PrototypeScripts", ServerScriptService)
 local clientRoot = newOwnedFolder("FREEFALL_PrototypeClient", StarterPlayerScripts)
@@ -748,7 +965,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local GAME_VERSION = "Prototype 0.1"
+local GAME_VERSION = "Prototype 0.5"
 
 local function createVersionDisplay()
 	local playerGui = player:WaitForChild("PlayerGui")
@@ -925,6 +1142,11 @@ local lastZiplineCount = -1
 local fovKick = 0
 local cameraRoll = 0
 local targetRoll = 0
+local cameraBobTime = 0
+local landingKick = 0
+local landingKickAt = 0
+local lastAirVelocityY = 0
+local movementSounds = {}
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -938,6 +1160,43 @@ end
 
 local function ease(a)
 	return a * a * (3 - 2 * a)
+end
+
+-- Short, built-in Roblox effects avoid requiring uploaded audio assets for the prototype.
+local function createMovementSounds(root)
+	for _, child in ipairs(root:GetChildren()) do
+		if child.Name == "FREEFALLMovementAudio" then
+			child:Destroy()
+		end
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "FREEFALLMovementAudio"
+	folder.Parent = root
+	local definitions = {
+		Jump = { "rbxasset://sounds/action_jump.mp3", 0.32, 1.0 },
+		Land = { "rbxasset://sounds/action_get_up.mp3", 0.22, 0.9 },
+		Slide = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.24, 0.72 },
+		Vault = { "rbxasset://sounds/action_jump.mp3", 0.2, 1.25 },
+	}
+	for name, data in pairs(definitions) do
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = data[1]
+		sound.Volume = data[2]
+		sound.PlaybackSpeed = data[3]
+		sound.RollOffMaxDistance = 45
+		sound.Parent = folder
+		movementSounds[name] = sound
+	end
+end
+
+local function playMovementSound(name)
+	local sound = movementSounds[name]
+	if sound then
+		sound:Stop()
+		sound.TimePosition = 0
+		sound:Play()
+	end
 end
 
 -- True when the camera is looking toward `direction` (a flat unit vector), within FacingMinDot.
@@ -963,6 +1222,9 @@ local function faceCamera(position)
 end
 
 local function startScripted(kind, duration, fov, positionAt, onFinish)
+	if kind == "vault" or kind == "mantle" or kind == "climb" then
+		playMovementSound("Vault")
+	end
 	scripted = {
 		kind = kind,
 		startTime = os.clock(),
@@ -1013,6 +1275,7 @@ local function startSlide()
 	end
 
 	sliding = true
+	playMovementSound("Slide")
 	slideStartTime = os.clock()
 	slideDirection = flat.Unit
 	slideInitialSpeed = flat.Magnitude
@@ -1717,7 +1980,27 @@ local function applyCamera(dt, targetFov, targetCameraY)
 	local alpha = 1 - math.exp(-CONFIG.FovSmoothing * dt)
 	local goal = targetFov + fovKick
 	camera.FieldOfView = camera.FieldOfView + (goal - camera.FieldOfView) * alpha
-	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(Vector3.new(0, targetCameraY, 0), alpha)
+
+	-- Procedural first-person movement animation: rhythmic head-bob, lateral sway,
+	-- slide compression and a short landing response. It is deliberately subtle.
+	local flatSpeed = 0
+	if rootPart then
+		local velocity = rootPart.AssemblyLinearVelocity
+		flatSpeed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	end
+	local grounded = isGrounded()
+	local bobStrength = grounded and math.clamp(flatSpeed / 24, 0, 1) or 0.12
+	if sliding then
+		bobStrength = 0.3
+	end
+	cameraBobTime = cameraBobTime + dt * (4 + flatSpeed * 0.28)
+	local bobX = math.sin(cameraBobTime * 0.5) * 0.12 * bobStrength
+	local bobY = math.abs(math.cos(cameraBobTime)) * 0.1 * bobStrength
+	local landingAge = os.clock() - landingKickAt
+	local landingOffset = -landingKick * math.exp(-landingAge * 9) * 0.28
+	landingKick = landingKick * math.exp(-landingAge * 7) -- quickly settles after impact
+	local desiredOffset = Vector3.new(bobX, targetCameraY + bobY + landingOffset, 0)
+	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(desiredOffset, alpha)
 end
 
 local function update(dt)
@@ -1726,6 +2009,9 @@ local function update(dt)
 	end
 
 	local now = os.clock()
+	if not isGrounded() then
+		lastAirVelocityY = math.min(lastAirVelocityY, rootPart.AssemblyLinearVelocity.Y)
+	end
 	callAbilities("update", dt, now)
 
 	-- Scripted moves (vault, mantle, climb, pull), ziplines and hanging take over completely
@@ -1901,6 +2187,10 @@ local function onCharacterAdded(character)
 	ledgeCooldownUntil = 0
 	fovKick = 0
 	targetRoll = 0
+	cameraBobTime = 0
+	landingKick = 0
+	lastAirVelocityY = 0
+	createMovementSounds(rootPart)
 	currentSpeed = CONFIG.WalkSpeed
 	jumpBoost = 1
 	humanoid.WalkSpeed = CONFIG.WalkSpeed
@@ -1909,9 +2199,21 @@ local function onCharacterAdded(character)
 	callAbilities("onCharacterAdded", character)
 
 	humanoid.StateChanged:Connect(function(_, newState)
+		if newState == Enum.HumanoidStateType.Landed then
+			local impact = math.clamp(-lastAirVelocityY / 70, 0, 1)
+			if impact > 0.2 then
+				landingKick = math.max(landingKick, impact)
+				landingKickAt = os.clock()
+				playMovementSound("Land")
+			end
+			lastAirVelocityY = 0
+			return
+		end
 		if newState ~= Enum.HumanoidStateType.Jumping or not rootPart then
 			return
 		end
+		playMovementSound("Jump")
+		lastAirVelocityY = 0
 		if scripted or hanging or zipline then
 			return
 		end
@@ -1979,9 +2281,15 @@ RunService.Heartbeat:Connect(update)
 RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local alpha = 1 - math.exp(-CONFIG.TiltSmoothing * dt)
 	cameraRoll = cameraRoll + (targetRoll - cameraRoll) * alpha
-	if math.abs(cameraRoll) > 0.0005 then
+	local strafe = 0
+	if humanoid then
+		strafe = humanoid.MoveDirection:Dot(workspace.CurrentCamera.CFrame.RightVector)
+	end
+	local movementRoll = -strafe * math.rad(1.2)
+	local totalRoll = cameraRoll + movementRoll
+	if math.abs(totalRoll) > 0.0005 then
 		local currentCamera = workspace.CurrentCamera
-		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, cameraRoll)
+		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, totalRoll)
 	end
 end)
 ]=====])
