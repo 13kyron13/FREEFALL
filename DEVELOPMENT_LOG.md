@@ -2,6 +2,28 @@
 
 Chronological record of meaningful project changes. New entries go at the top.
 
+## 2026-12-05 — Prototype 0.1 audit: ability isolation and older-prototype check
+
+**Change**
+- `MovementController`: the Abilities module is now loaded and called behind `pcall`. If it fails to load or throws, it is disabled with a one-time warning and movement keeps working.
+- Installer: new "0. Older prototype check". It lists older FREEFALL scripts, events and world folders and stops before changing anything; the optional `REMOVE_OLD_PROTOTYPE_OBJECTS = true` switch deletes only objects recognised as old FREEFALL prototype objects. Embedded MovementController updated to match the extracted file.
+- `src/prototype/README.md`: step-by-step install instructions, where everything ends up, older-prototype handling, first Studio test checklist, verification status.
+- `CURRENT_STATUS.md`: added the Prototype 0.1 audit (verified / fixed / potential issues / developer tests).
+
+**Reason**
+- Prepare the existing prototype for its first proper Studio test. Without the check, a place that already holds an older prototype would run duplicate controllers and animators; without the guard, a bug in the unverified abilities code could stop sprint, jump and slide.
+
+**Testing (no Roblox Studio runtime test)**
+- Luau syntax and undefined-name checks on all five files; embedded copies verified identical to extracted files.
+- Simulated Roblox world (approximation, not committed): 12 movement scenarios passed; a deliberately broken Abilities module stops sprint and slide in the old controller and no longer does in the new one.
+- Installer logic exercised against five simulated places, including look-alike developer objects (nothing of theirs deleted).
+
+**Known follow-up**
+- Developer to run the first Studio test (checklist in `src/prototype/README.md`) and report results.
+- Not built yet: movement audio beyond Roblox defaults, movement feedback (head bob, landing), a dedicated rooftop route, slide-under-obstacle.
+
+---
+
 ## 2026-12-04 — Prototype source organised and installer made safer
 
 **Change**
