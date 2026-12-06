@@ -99,3 +99,8 @@ The movement LocalScript displays **FREEFALL | Prototype 0.1** in the top-right 
 Zipline models must contain BaseParts named `A` and `B` (they may be nested), and should be tagged `Zipline`. The controller also checks the generated `FREEFALL_PrototypeWorld/Ziplines` folder as a fallback if a tag is missed or arrives late. It refreshes the cable list twice per second while checking for a catch. To attach, jump into/near the cable or press Space while within the catch radius. Space jumps off; C drops.
 
 **Studio verification still required:** test the starter cable from the ramp, each long cable, both approach directions, and jump/drop at both ends. The source update is not a substitute for a Roblox Studio runtime test.
+
+
+## Ground momentum cap — 2026-12-06
+
+Momentum remains uncapped while airborne and during wall-runs. After **1.0 continuous second on ordinary ground**, horizontal speed is capped at **34 studs/s** (the normal sprint target). Touching down and jumping again before that second expires resets the ground timer, so quick jump chains preserve their momentum. Leaving the ground or entering a wall-run also resets the timer. This is a sustained-ground-contact cap, not an immediate landing clamp.
