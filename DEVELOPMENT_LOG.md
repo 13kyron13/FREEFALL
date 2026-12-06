@@ -117,3 +117,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Airborne momentum remains uncapped; only new speed gained through air control builds more slowly.
 - The existing one-second continuous-ground timer still controls when the 34 studs/s ground momentum cap activates. Immediate jumps and wall-running keep momentum uncapped.
 - Extracted controller and Command Bar installer synchronized. **Roblox Studio testing required; not runtime-verified.**
+
+
+### 2026-12-06 — Sprint and air acceleration reduced
+
+- Reduced normal sprint target from **34 to 30 studs/s** and matched the sustained-ground momentum cap to **30**.
+- Reduced airborne acceleration from **3 to 1.5**, so gaining additional speed in the air is slower while carried momentum remains uncapped.
+- Ground acceleration remains **9**; wall-running remains uncapped. Installer and extracted controller synchronised.
+- **Roblox Studio testing required; not runtime-verified.**
