@@ -1147,6 +1147,7 @@ local landingKick = 0
 local landingKickAt = 0
 local lastAirVelocityY = 0
 local movementSounds = {}
+local poseMotors = {}
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -1163,6 +1164,55 @@ local function ease(a)
 end
 
 -- Short, built-in Roblox effects avoid requiring uploaded audio assets for the prototype.
+local function refreshPoseMotors(character)
+	table.clear(poseMotors)
+	for _, descendant in ipairs(character:GetDescendants()) do
+		if descendant:IsA("Motor6D") then
+			poseMotors[descendant.Name] = descendant
+		end
+	end
+end
+
+local function applyProceduralPose()
+	-- Additive rig posing layers on top of Roblox's standard locomotion animations.
+	-- This gives the local avatar a readable sprint lean, slide tuck and wall-run lean.
+	local rootPitch = 0
+	local waistPitch = 0
+	local waistRoll = 0
+	local hipPitch = 0
+	local shoulderPitch = 0
+	if sliding then
+		rootPitch = math.rad(-16)
+		waistPitch = math.rad(24)
+		hipPitch = math.rad(12)
+	elseif wallRunning then
+		waistRoll = math.rad(wallSide * 13)
+		rootPitch = math.rad(-7)
+	elseif sprintHeld and humanoid and humanoid.MoveDirection.Magnitude > 0.1 then
+		rootPitch = math.rad(-5)
+		waistPitch = math.rad(4)
+		shoulderPitch = math.rad(-5)
+	end
+	local transforms = {
+		RootJoint = CFrame.Angles(rootPitch, 0, 0),
+		Waist = CFrame.Angles(waistPitch, 0, waistRoll),
+		["Left Hip"] = CFrame.Angles(hipPitch, 0, 0),
+		["Right Hip"] = CFrame.Angles(hipPitch, 0, 0),
+		LeftHip = CFrame.Angles(hipPitch, 0, 0),
+		RightHip = CFrame.Angles(hipPitch, 0, 0),
+		LeftShoulder = CFrame.Angles(shoulderPitch, 0, 0),
+		RightShoulder = CFrame.Angles(shoulderPitch, 0, 0),
+		["Left Shoulder"] = CFrame.Angles(shoulderPitch, 0, 0),
+		["Right Shoulder"] = CFrame.Angles(shoulderPitch, 0, 0),
+	}
+	for name, motor in pairs(poseMotors) do
+		local offset = transforms[name]
+		if offset then
+			motor.Transform = motor.Transform * offset
+		end
+	end
+end
+
 local function createMovementSounds(root)
 	for _, child in ipairs(root:GetChildren()) do
 		if child.Name == "FREEFALLMovementAudio" then
@@ -1998,7 +2048,6 @@ local function applyCamera(dt, targetFov, targetCameraY)
 	local bobY = math.abs(math.cos(cameraBobTime)) * 0.1 * bobStrength
 	local landingAge = os.clock() - landingKickAt
 	local landingOffset = -landingKick * math.exp(-landingAge * 9) * 0.28
-	landingKick = landingKick * math.exp(-landingAge * 7) -- quickly settles after impact
 	local desiredOffset = Vector3.new(bobX, targetCameraY + bobY + landingOffset, 0)
 	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(desiredOffset, alpha)
 end
@@ -2191,6 +2240,7 @@ local function onCharacterAdded(character)
 	landingKick = 0
 	lastAirVelocityY = 0
 	createMovementSounds(rootPart)
+	refreshPoseMotors(character)
 	currentSpeed = CONFIG.WalkSpeed
 	jumpBoost = 1
 	humanoid.WalkSpeed = CONFIG.WalkSpeed
@@ -2279,6 +2329,7 @@ RunService.Heartbeat:Connect(update)
 
 -- Camera lean while wall-running (applied right after Roblox's own camera update)
 RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	applyProceduralPose()
 	local alpha = 1 - math.exp(-CONFIG.TiltSmoothing * dt)
 	cameraRoll = cameraRoll + (targetRoll - cameraRoll) * alpha
 	local strafe = 0
