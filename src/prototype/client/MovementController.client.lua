@@ -97,9 +97,9 @@ local CONFIG = {
 	SlideCooldown = 0.4,
 	SlideCameraDrop = 1.6, -- studs the camera dips during a slide
 	SpringboardMinSpeed = 12,
-	SpringboardMomentumRetention = 0.88,
-	SpringboardMinLaunchSpeed = 30,
-	SpringboardUpSpeed = 58,
+	SpringboardMomentumRetention = 1.0, -- preserve all horizontal approach momentum
+	SpringboardMinLaunchSpeed = 40, -- stronger minimum horizontal launch
+	SpringboardUpSpeed = 72, -- stronger upward launch
 
 	WallCheckDistance = 3.5, -- how far from your centre a wall can be and still count (studs)
 	WallRunMinSpeed = 18, -- horizontal speed needed to start a wall-run
@@ -197,6 +197,7 @@ local hangData = nil
 local hangStart = 0
 local hangMove = nil
 local lastSpringboardAt = -10
+local springboardQueued = false
 local spaceHeld = false
 local spacePressedAt = 0
 local spaceActionConsumed = false
@@ -718,10 +719,11 @@ local function tryVault()
 		jumpBoost = 1
 		vaultCooldownUntil = os.clock() + CONFIG.VaultCooldown
 
-		-- Space held through the complete vault converts the landing into a springboard.
-		-- Releasing Space at any point during the vault keeps it as a normal vault.
-		if spaceHeld and rootPart and humanoid and humanoid.Health > 0
-			and os.clock() - lastSpringboardAt >= 0.8 then
+		-- Holding Space through the vault OR pressing Space a second time during it queues a springboard.
+		local shouldSpringboard = spaceHeld or springboardQueued
+		springboardQueued = false
+		if shouldSpringboard and rootPart and humanoid and humanoid.Health > 0
+			and os.clock() - lastSpringboardAt >= 0.25 then
 			local velocity = rootPart.AssemblyLinearVelocity
 			local flat = Vector3.new(velocity.X, 0, velocity.Z)
 			if flat.Magnitude >= CONFIG.SpringboardMinSpeed then
@@ -1384,6 +1386,9 @@ local function onCharacterAdded(character)
 	lastAirVelocityY = 0
 	hangMove = nil
 	lastSpringboardAt = -10
+	springboardQueued = false
+	spaceHeld = false
+	spaceActionConsumed = false
 	createMovementSounds(rootPart)
 	refreshPoseMotors(character)
 
@@ -1459,7 +1464,12 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	elseif input.KeyCode == Enum.KeyCode.D then
 		if hanging then tryStartShimmy(1) end
 	elseif input.KeyCode == Enum.KeyCode.Space then
-		if hanging then
+		if scripted and scripted.kind == "vault" then
+			-- A second Space press during the vault queues a springboard on landing.
+			spaceHeld = true
+			springboardQueued = true
+			spaceActionConsumed = true
+		elseif hanging then
 			-- updateHang handles climbing while Space remains held
 			spaceHeld = true
 			spaceActionConsumed = true
@@ -1471,6 +1481,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 			spaceActionConsumed = true
 		else
 			spaceHeld = true
+			springboardQueued = false
 			spacePressedAt = os.clock()
 			spaceActionConsumed = false
 			if humanoid then humanoid.Jump = false end
