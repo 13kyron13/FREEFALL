@@ -1247,10 +1247,10 @@ end
 -- Setup and input ----------------------------------------------------------
 
 local function onCharacterAdded(character)
-	local oldAudio = character:FindFirstChild("FREEFALLMovementAudio")
-	if oldAudio then oldAudio:Destroy() end
 	humanoid = character:WaitForChild("Humanoid")
 	rootPart = character:WaitForChild("HumanoidRootPart")
+	local oldAudio = rootPart:FindFirstChild("FREEFALLMovementAudio")
+	if oldAudio then oldAudio:Destroy() end
 	rayParams.FilterDescendantsInstances = { character }
 	standHeight = humanoid.HipHeight + rootPart.Size.Y / 2
 
