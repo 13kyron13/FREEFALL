@@ -94,7 +94,7 @@ Checked without Roblox Studio (see `DEVELOPMENT_LOG.md` for details): all Luau f
 
 ## Version display and zipline notes
 
-The movement LocalScript displays **FREEFALL | Prototype 0.1** in the top-left corner. The label is small, has no background, and uses 50% text transparency. Update the `GAME_VERSION` constant in both the extracted MovementController and the installer-embedded copy when the prototype version changes.
+The movement LocalScript displays **FREEFALL | Prototype 0.1** in the top-right corner. The label is small, has no background, and uses 50% text transparency. SprintSpeed remains 34 studs/s as the normal powered-speed target, but it is no longer a hard cap: momentum from movement, jumps and ziplines can exceed it. Above-target speed is preserved while sprint is held and naturally brakes when sprint is released. Update the `GAME_VERSION` constant in both the extracted MovementController and the installer-embedded copy when the prototype version changes.
 
 Zipline models must contain BaseParts named `A` and `B` (they may be nested), and should be tagged `Zipline`. The controller also checks the generated `FREEFALL_PrototypeWorld/Ziplines` folder as a fallback if a tag is missed or arrives late. It refreshes the cable list twice per second while checking for a catch. To attach, jump into/near the cable or press Space while within the catch radius. Space jumps off; C drops.
 
