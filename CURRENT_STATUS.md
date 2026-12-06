@@ -349,3 +349,10 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Sliding now preserves the actual incoming horizontal speed and eases it down gradually rather than forcing a fixed slide-speed curve.
 - The ground momentum cap is bypassed for the entire slide. The one-second grounded cap timer is reset while sliding and starts fresh after the slide ends.
 - Controller and installer copies are synchronized. Studio testing required; not runtime-verified.
+
+
+## Latest movement additions — 2026-12-06
+
+- **Springboarding:** Catalyst-inspired launch surfaces are activated by tagging a BasePart or Model `Springboard`, or setting `FREEFALLSpringboard = true`. Requires at least 12 studs/s approach speed; launch uses 58 studs/s upward velocity and retains 88% horizontal momentum (minimum 30 studs/s).
+- **Ledge shimmy:** While hanging, A moves left and D moves right relative to the camera. The move is only allowed when the next wall/ledge is detected at a similar height. W or Space climbs; C drops.
+- The installer embeds the same MovementController source as the standalone file. These additions have not yet been runtime-tested in Studio.
