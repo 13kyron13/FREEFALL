@@ -669,7 +669,7 @@ local function courseBeacon(name, position, color, textValue)
 end
 courseBeacon("CourseStart", Vector3.new(604, 26, 300), coursePalette.cyan, "ROOFTOP RUN")
 courseBeacon("CourseCheckpoint", Vector3.new(904, 34, 300), coursePalette.amber, "CHECKPOINT")
-local checkpointTrigger = part(rooftopCourse, "RooftopCheckpoint", Vector3.new(8, 5, 8), Vector3.new(904, 37, 300), coursePalette.amber, Enum.Material.Neon)
+local checkpointTrigger = part(rooftopCourse, "RooftopCheckpoint", Vector3.new(8, 6, 8), Vector3.new(904, 37, 300), coursePalette.amber, Enum.Material.Neon)
 checkpointTrigger.Transparency = 1
 checkpointTrigger.CanCollide = false
 checkpointTrigger.CanQuery = false
@@ -775,7 +775,7 @@ sunRays.Intensity = 0.045
 sunRays.Spread = 0.78
 
 -- Start directly on the new course; the original plaza and training lane remain available.
-spawn.Position = Vector3.new(612, 27.5, 300)
+spawn.Position = Vector3.new(612, 26.5, 300)
 spawn.CFrame = CFrame.new(spawn.Position) * CFrame.Angles(0, math.rad(-90), 0)
 
 -- 6. Scripts --------------------------------------------------------------------
