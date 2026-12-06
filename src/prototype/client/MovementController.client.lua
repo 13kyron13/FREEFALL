@@ -41,14 +41,15 @@ local function createVersionDisplay()
 	label.Name = "VersionLabel"
 	label.BackgroundTransparency = 1
 	label.BorderSizePixel = 0
-	label.Position = UDim2.fromOffset(12, 8)
+	label.AnchorPoint = Vector2.new(1, 0)
+	label.Position = UDim2.new(1, -12, 0, 8)
 	label.Size = UDim2.fromOffset(190, 18)
 	label.Font = Enum.Font.Gotham
 	label.Text = "FREEFALL | " .. GAME_VERSION
 	label.TextColor3 = Color3.fromRGB(255, 255, 255)
 	label.TextSize = 12
 	label.TextTransparency = 0.5
-	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextXAlignment = Enum.TextXAlignment.Right
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextStrokeTransparency = 1
 	label.Parent = screenGui
@@ -97,7 +98,6 @@ local CONFIG = {
 
 	WallCheckDistance = 3.5, -- how far from your centre a wall can be and still count (studs)
 	WallRunMinSpeed = 18, -- horizontal speed needed to start a wall-run
-	WallRunMaxSpeed = 40, -- wall-run speed is clamped between SprintSpeed and this
 	WallRunDuration = 1.6, -- seconds before you slip off
 	WallRunSinkSpeed = -5, -- downward speed you settle into while running (studs/s)
 	WallRunStick = 6, -- small push into the wall so you stay attached
@@ -386,7 +386,7 @@ local function tryStartWallRun(moving)
 	wallNormal = normal
 	wallPart = hit.Instance
 	wallDir = (flatDir - normal * flatDir:Dot(normal)).Unit
-	wallRunSpeed = math.clamp(flat.Magnitude, CONFIG.SprintSpeed, CONFIG.WallRunMaxSpeed)
+	wallRunSpeed = math.max(flat.Magnitude, CONFIG.SprintSpeed) -- preserve momentum above normal sprint speed
 	wallStartY = math.clamp(velocity.Y, -10, 14)
 end
 
@@ -862,7 +862,7 @@ local function endZipline(mode)
 		velocity = z.dir * (z.speed * 0.4)
 	end
 	release(velocity)
-	currentSpeed = CONFIG.SprintSpeed
+	currentSpeed = z.speed
 	if mode == "drop" then
 		jumpBoost = 1
 	else
@@ -939,7 +939,7 @@ function ctx.applyMomentum(velocity)
 	end
 	rootPart.AssemblyLinearVelocity = velocity
 	local flat = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-	currentSpeed = math.clamp(flat, CONFIG.WalkSpeed, CONFIG.SprintSpeed)
+	currentSpeed = math.max(flat, CONFIG.WalkSpeed) -- no SprintSpeed momentum cap
 	jumpBoost = 1
 	ledgeCooldownUntil = os.clock() + 0.2
 end
@@ -1075,7 +1075,9 @@ local function update(dt)
 			local progress = math.clamp((currentSpeed - CONFIG.WalkSpeed) / (CONFIG.SprintSpeed - CONFIG.WalkSpeed), 0, 1)
 			local acceleration = CONFIG.Acceleration * (1 - CONFIG.AccelerationFalloff * progress)
 			currentSpeed = math.min(targetSpeed, currentSpeed + acceleration * dt)
-		else
+		elseif currentSpeed > targetSpeed and not wantsSprint then
+			-- SprintSpeed is the normal powered-speed target, not a hard momentum ceiling.
+			-- Keep above-cap speed while sprinting; release sprint to brake naturally.
 			local braking = isGrounded() and CONFIG.Deceleration or CONFIG.AirDeceleration
 			currentSpeed = math.max(targetSpeed, currentSpeed - braking * dt)
 		end
@@ -1160,7 +1162,7 @@ local function onCharacterAdded(character)
 		local flat = Vector3.new(v.X, 0, v.Z)
 		if flat.Magnitude > CONFIG.WalkSpeed + 2 then
 			-- Jump taken at speed: boost horizontal speed, capped so slide-jumps don't overshoot
-			local boostedSpeed = math.min(flat.Magnitude * CONFIG.JumpSpeedBoost, CONFIG.SprintSpeed * CONFIG.JumpSpeedBoost)
+			local boostedSpeed = flat.Magnitude * CONFIG.JumpSpeedBoost
 			local boosted = flat.Unit * boostedSpeed
 			rootPart.AssemblyLinearVelocity = Vector3.new(boosted.X, v.Y, boosted.Z)
 			jumpBoost = CONFIG.JumpSpeedBoost
