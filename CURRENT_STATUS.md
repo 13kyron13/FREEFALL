@@ -246,6 +246,16 @@ Known limitations and required tests:
 
 **Requires the developer in Roblox Studio:** the first-test checklist in `src/prototype/README.md`.
 
+### Movement update — 2026-12-06
+
+The current movement source has been tuned for a higher top speed and better momentum retention:
+- Sprint top speed: 34 (previously 26); the acceleration value and falloff are unchanged.
+- Ground deceleration reduced; airborne deceleration is gentler and horizontal momentum is retained when no directional input is held.
+- Slide and wall-run speed caps raised to suit the faster pace.
+- Zipline catch detection now checks both body and raised-hand proximity with a wider radius, and handles zero-length cable segments safely.
+
+**Not yet verified in Roblox Studio.** The developer must test ziplines from the starter ramp and while airborne, both travel directions, jump/drop at each end, sprint acceleration, stopping, jump momentum and landings. Tune further from actual Studio feedback.
+
 ## 14. Development priorities
 
 The staged production plan is in [ROADMAP.md](ROADMAP.md). Immediate priority is a small first-person rooftop movement prototype, not the full city.
