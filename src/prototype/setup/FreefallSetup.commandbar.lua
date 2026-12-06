@@ -804,7 +804,8 @@ end
 local CONFIG = {
 	WalkSpeed = 14,
 	SprintSpeed = 34, -- increased top speed; acceleration rate remains unchanged
-	Acceleration = 9, -- preserve the existing acceleration curve
+	Acceleration = 9, -- normal ground acceleration; unchanged
+	AirAcceleration = 3, -- slower speed build-up while airborne; momentum is still uncapped
 	AccelerationFalloff = 0.5,
 	GroundMomentumCap = 34, -- sustained ground movement settles back to normal sprint speed
 	GroundMomentumCapDelay = 1.0, -- airborne/wall movement and quick jump chains keep uncapped momentum
@@ -1816,7 +1817,10 @@ local function update(dt)
 
 		if currentSpeed < targetSpeed then
 			local progress = math.clamp((currentSpeed - CONFIG.WalkSpeed) / (CONFIG.SprintSpeed - CONFIG.WalkSpeed), 0, 1)
-			local acceleration = CONFIG.Acceleration * (1 - CONFIG.AccelerationFalloff * progress)
+			-- Air control builds speed more gently than grounded running. Momentum itself
+			-- remains uncapped in the air; this only reduces how quickly new speed is added.
+			local accelerationBase = isGrounded() and CONFIG.Acceleration or CONFIG.AirAcceleration
+			local acceleration = accelerationBase * (1 - CONFIG.AccelerationFalloff * progress)
 			currentSpeed = math.min(targetSpeed, currentSpeed + acceleration * dt)
 		elseif currentSpeed > targetSpeed and not wantsSprint then
 			-- SprintSpeed is the normal powered-speed target, not a hard momentum ceiling.
