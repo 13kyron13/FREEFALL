@@ -190,3 +190,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 
 **Testing**
 - Static source and installer synchronization only. The new springboard panel, shimmy traversal, immediate landing clamp, slide exemption and moving-platform carry require Roblox Studio playtesting.
+
+
+## 2026-12-06 — Hold-to-springboard / tap-to-vault input
+
+- Removed the requirement for a `Springboard` tag or `FREEFALLSpringboard` attribute.
+- Holding Space while grounded, moving fast enough and approaching geometry accepted by `findVault()` now triggers a springboard launch, preserving horizontal momentum.
+- Tapping Space (release within 0.2 seconds) performs the normal vault/mantle. A hold that reaches no vaultable obstacle falls back to a normal jump on release.
+- Updated the standalone controller, embedded installer copy and setup documentation together. Roblox Studio runtime testing is still required.
