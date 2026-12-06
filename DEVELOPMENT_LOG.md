@@ -81,3 +81,18 @@ Chronological record of meaningful project changes. New entries go at the top.
 **Next**
 - Confirm whether the existing movement-course script has been run in Roblox Studio.
 - Continue with Prototype 0.1 and record actual test results.
+
+
+## 2026-12-06 — Uncapped momentum and right-side version label
+
+**Change**
+- Kept normal sprint target speed at 34 studs/s and preserved the existing acceleration rate.
+- Removed the hard SprintSpeed clamp from momentum state, jump boosts and wall-running.
+- Preserved zipline exit speed in the movement speed state.
+- Above-target momentum is maintained while sprint is held; releasing sprint allows normal braking.
+- Moved the small, 50%-transparent version label from the top-left to the top-right.
+
+**Testing**
+- Static source checks and installer/extracted-script synchronisation performed.
+- Developer previously confirmed zipline attach, travel, detach, momentum carry and version display work in Studio before this change.
+- The new uncapped-momentum behaviour and right-side label still require Studio testing.
