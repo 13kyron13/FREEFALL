@@ -130,3 +130,12 @@ Please test in this order and report **Pass / Fail / Notes**:
 - **Slide exception:** Sliding bypasses the ground cap and continues to preserve the incoming slide momentum.
 - **Moving platforms:** The movement controller applies the moving platform's frame-to-frame transform while the player stands on a tagged sliding `Mover` platform.
 - These systems have been committed to source but still require live Roblox Studio testing. In particular, verify that the moving platform carries the player smoothly without jitter or unwanted double movement.
+
+
+### Space: vault or springboard
+
+- Tap Space near a valid vaultable obstacle to perform a normal vault (or mantle where the obstacle is too deep).
+- Hold Space while running toward a vaultable obstacle to springboard over it. The launch retains 88% of horizontal momentum (minimum 30 studs/s) and launches upward at 58 studs/s.
+- Springboarding is detected from the same geometry used by vault detection; objects do not need a `Springboard` tag or attribute.
+- If a held Space press does not meet a vaultable obstacle, releasing Space performs a normal jump.
+- Roblox Studio testing is required to tune the tap/hold threshold and confirm interaction with ziplines, ledges and ordinary jumping.
