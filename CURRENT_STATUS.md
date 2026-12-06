@@ -1,12 +1,12 @@
 # FREEFALL — Current Status
 
 Last updated: 2026-12-06  
-Status: Prototype 0.5 movement updates committed; Roblox Studio validation pending  
+Status: Prototype 0.6 first-person viewmodel foundation committed; Roblox Studio validation pending  
 Developer: Solo
 
 This file is the quick hand-off reference for any contributor. The latest GitHub version takes priority over chat history.
 
-## Current milestone — Prototype 0.5
+## Current milestone — Prototype 0.6
 
 - **Prototype 0.2:** complete, as confirmed by the developer.
 - **Prototype 0.3:** procedural movement poses, camera feedback and jump/slide/vault/landing sound cues implemented.
@@ -16,10 +16,12 @@ This file is the quick hand-off reference for any contributor. The latest GitHub
 - Ordinary ground contact now immediately clamps horizontal speed to 30 studs/s. Sliding remains exempt and preserves its incoming momentum.
 - Moving-platform carry is implemented client-side for tagged sliding `Mover` platforms.
 - The Rooftop Run installer now adds a marked `SpringboardPanel` between the slide and machinery roofs.
-- The in-game version label now reads **Prototype 0.5**.
+- **Prototype 0.6:** added a separate first-person viewmodel LocalScript with procedural idle, run, sprint, airborne and landing arm motion.
+- The viewmodel uses a clean light-sleeve/red-glove visual style; it is local-only and camera-attached.
+- The in-game version label now reads **Prototype 0.6**.
 - **Runtime status:** these changes are committed but have not yet been tested in Roblox Studio. Installer, physics, sound playback, checkpoint respawn, avatar pose compatibility and performance all need developer verification.
 
-Immediate priority: run the updated Command Bar installer in a separate test place, then test springboarding, ledge shimmy, immediate landing caps, slide momentum exemption and moving-platform carry. Complete the checklist in `src/prototype/README.md` and report Output errors or traversal problems.
+Immediate priority: run the updated Command Bar installer in a separate test place. Test first-person arm placement, idle/run/sprint/air/landing motion, camera clipping and respawn, then re-test springboarding, ledge shimmy, slide momentum and moving-platform carry. Complete the checklist in `src/prototype/README.md` and report Output errors or visual problems.
 
 ## 1. Project identity
 
