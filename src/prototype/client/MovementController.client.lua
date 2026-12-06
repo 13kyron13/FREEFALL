@@ -98,6 +98,10 @@ local CONFIG = {
 	SlideMinSpeed = 21, -- must be moving at least this fast to start a slide
 	SlideCooldown = 0.4,
 	SlideCameraDrop = 1.6, -- studs the camera dips during a slide
+	SpringboardMinSpeed = 12,
+	SpringboardMomentumRetention = 0.88,
+	SpringboardMinLaunchSpeed = 30,
+	SpringboardUpSpeed = 58,
 
 	WallCheckDistance = 3.5, -- how far from your centre a wall can be and still count (studs)
 	WallRunMinSpeed = 18, -- horizontal speed needed to start a wall-run
@@ -131,6 +135,9 @@ local CONFIG = {
 	HangDrop = 2.0, -- how far below the ledge top your centre hangs
 	HangWallOffset = 1.1, -- how far you hang out from the wall
 	HangMinTime = 0.25, -- minimum hang before climbing can trigger
+	ShimmyStep = 1.25,
+	ShimmyDuration = 0.16,
+	ShimmyMaxHeightDifference = 1.0,
 	FacingMinDot = 0.5, -- you must be looking toward a ledge / obstacle to grab, climb, vault or mantle it (0.5 = within about 60 degrees; 1 = dead centre)
 	ClimbDuration = 0.5,
 	ClimbExitSpeed = 8, -- forward speed when you finish climbing or mantling
@@ -191,6 +198,8 @@ local scripted = nil -- active scripted movement (vault, mantle, climb, pull, ha
 local hanging = false
 local hangData = nil
 local hangStart = 0
+local hangMove = nil
+local lastSpringboardAt = -10
 local vaultCooldownUntil = 0
 local ledgeCooldownUntil = 0
 
@@ -801,6 +810,26 @@ local function tryLedgeGrab(now)
 	end
 end
 
+local function tryStartShimmy(side)
+	if not hanging or not hangData or hangMove or not rootPart then return false end
+	if os.clock() - hangStart < CONFIG.HangMinTime then return false end
+	local normal = hangData.normal
+	local right = camera.CFrame.RightVector
+	local tangent = Vector3.new(right.X, 0, right.Z)
+	tangent = tangent - normal * tangent:Dot(normal)
+	if tangent.Magnitude < 0.1 then return false end
+	tangent = tangent.Unit * side
+	local origin = rootPart.Position + tangent * CONFIG.ShimmyStep - normal * 0.2
+	local hit = workspace:Raycast(origin, -normal * (CONFIG.HangWallOffset + 1.2), rayParams)
+	if not hit or math.abs(hit.Normal.Y) > 0.3 then return false end
+	local nextLedge = ledgeFromFace(hit.Position, normal, false)
+	if not nextLedge or math.abs(nextLedge.topY - hangData.topY) > CONFIG.ShimmyMaxHeightDifference then return false end
+	local target = Vector3.new(nextLedge.facePoint.X, nextLedge.topY - CONFIG.HangDrop, nextLedge.facePoint.Z)
+		+ nextLedge.normal * CONFIG.HangWallOffset
+	hangMove = { from = rootPart.Position, to = target, startTime = os.clock(), ledge = nextLedge }
+	return true
+end
+
 local function climbFromHang()
 	local ledge = hangData
 	if not ledge then
@@ -808,6 +837,7 @@ local function climbFromHang()
 	end
 	hanging = false
 	hangData = nil
+	hangMove = nil
 	local start = rootPart.Position
 	local approach = Vector3.new(start.X, ledge.stand.Y + 0.3, start.Z)
 	startClimb(approach, ledge.stand, -ledge.normal, CONFIG.ClimbDuration)
@@ -820,6 +850,7 @@ local function dropFromLedge()
 	local normal = hangData and hangData.normal or Vector3.zero
 	hanging = false
 	hangData = nil
+	hangMove = nil
 	release(normal * 6)
 	ledgeCooldownUntil = os.clock() + CONFIG.LedgeCooldown
 	currentSpeed = CONFIG.WalkSpeed
@@ -827,16 +858,20 @@ local function dropFromLedge()
 end
 
 local function updateHang(now)
-	if not hangData or now - hangStart < CONFIG.HangMinTime then
+	if not hangData then return end
+	if hangMove then
+		local alpha = math.clamp((now - hangMove.startTime) / CONFIG.ShimmyDuration, 0, 1)
+		rootPart.CFrame = faceCamera(hangMove.from:Lerp(hangMove.to, ease(alpha)))
+		if alpha >= 1 then
+			hangData = hangMove.ledge
+			hangMove = nil
+		end
 		return
 	end
-	-- Only climb if you're looking at the ledge
-	if not isFacing(-hangData.normal) then
-		return
-	end
+	if now - hangStart < CONFIG.HangMinTime or not isFacing(-hangData.normal) then return end
 	local md = humanoid.MoveDirection
 	local pushingIn = md.Magnitude > 0.1 and md:Dot(-hangData.normal) > 0.5
-	if pushingIn or UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+	if pushingIn or UserInputService:IsKeyDown(Enum.KeyCode.W) or UserInputService:IsKeyDown(Enum.KeyCode.Space) then
 		climbFromHang()
 	end
 end
@@ -1300,8 +1335,34 @@ local function onCharacterAdded(character)
 	cameraBobTime = 0
 	landingKick = 0
 	lastAirVelocityY = 0
+	hangMove = nil
+	lastSpringboardAt = -10
 	createMovementSounds(rootPart)
 	refreshPoseMotors(character)
+
+	-- Catalyst-style springboards are explicitly marked parts or models.
+	rootPart.Touched:Connect(function(hit)
+		if not hit or not hit:IsA("BasePart") or not rootPart.Parent then return end
+		if scripted or hanging or zipline or os.clock() - lastSpringboardAt < 0.8 then return end
+		local marked = CollectionService:HasTag(hit, "Springboard") or hit:GetAttribute("FREEFALLSpringboard") == true
+		local ancestor = hit.Parent
+		while not marked and ancestor and ancestor ~= workspace do
+			marked = CollectionService:HasTag(ancestor, "Springboard") or ancestor:GetAttribute("FREEFALLSpringboard") == true
+			ancestor = ancestor.Parent
+		end
+		if not marked then return end
+		local velocity = rootPart.AssemblyLinearVelocity
+		local flat = Vector3.new(velocity.X, 0, velocity.Z)
+		if flat.Magnitude < CONFIG.SpringboardMinSpeed then return end
+		local launch = flat.Unit * math.max(flat.Magnitude * CONFIG.SpringboardMomentumRetention, CONFIG.SpringboardMinLaunchSpeed)
+		lastSpringboardAt = os.clock()
+		humanoid.Jump = false
+		rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
+		currentSpeed = launch.Magnitude
+		jumpBoost = 1
+		groundedSince = nil
+		playMovementSound("Jump")
+	end)
 	currentSpeed = CONFIG.WalkSpeed
 	jumpBoost = 1
 	humanoid.WalkSpeed = CONFIG.WalkSpeed
@@ -1369,8 +1430,14 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		else
 			startSlide()
 		end
+	elseif input.KeyCode == Enum.KeyCode.A then
+		if hanging then tryStartShimmy(-1) end
+	elseif input.KeyCode == Enum.KeyCode.D then
+		if hanging then tryStartShimmy(1) end
 	elseif input.KeyCode == Enum.KeyCode.Space then
-		if zipline then
+		if hanging then
+			-- updateHang handles climbing while the ledge hold is active
+		elseif zipline then
 			endZipline("jump")
 		elseif tryZipline(os.clock(), true) then
 			-- caught a cable within reach
