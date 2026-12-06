@@ -9,12 +9,12 @@ This version track is separate from the numbered production stages below.
 | Version | Scope | Status |
 |---|---|---|
 | Prototype 0.2 | Core movement and momentum foundation | **Complete** — developer-confirmed |
-| Prototype 0.3 | Procedural movement poses, camera feedback and movement sound cues | Implemented in source; Studio validation pending |
+| Prototype 0.3 | Initial movement feedback experiment | Removed from source; replaced by authored-asset plan |
 | Prototype 0.4 | Connected Rooftop Run traversal course and checkpoint | Implemented in installer/source; Studio validation pending |
 | Prototype 0.5 | Skyline, rooftop/industrial dressing and lighting pass | Implemented in installer; Studio validation pending |
-| Prototype 0.6 | Traversal polish, first-person viewmodel and movement/VOID audio foundation | **In progress** — viewmodel and placeholder SFX implemented; Studio validation pending |
+| Prototype 0.6 | Traversal polish and visual-quality foundation | **In progress** — procedural viewmodel/poses/camera effects and placeholder SFX removed; stylised-realism guide added |
 
-**Current target:** build and test the Prototype 0.6 first-person viewmodel, then polish traversal transitions, movement animation coverage, ziplines and moving-platform behaviour. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
+**Current target:** verify the cleaned movement installer, then create one high-quality visual vertical slice using VISUAL_QUALITY_GUIDE.md. Animation and audio are deferred to dedicated authored-asset workflows. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
 
 ## Stage 0 — Project foundations
 
@@ -33,7 +33,7 @@ Build a small rooftop route. Focus on:
 - [ ] Jumping and momentum.
 - [ ] Sliding.
 - [ ] Vaulting.
-- [ ] Basic movement audio.
+- [ ] Basic movement audio (deferred until original / properly licensed assets and a dedicated audio pass are ready).
 - [ ] A simple test route with readable traversal challenges.
 
 Do not add enemies, campaign missions, the complete city or all VOID abilities yet.
