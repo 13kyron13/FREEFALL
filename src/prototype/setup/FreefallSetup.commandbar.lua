@@ -1584,7 +1584,8 @@ local function endZipline(mode)
 		velocity = z.dir * (z.speed * 0.4)
 	end
 	release(velocity)
-	currentSpeed = z.speed
+	local exitFlatSpeed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	currentSpeed = math.max(exitFlatSpeed, CONFIG.WalkSpeed)
 	if mode == "drop" then
 		jumpBoost = 1
 	else
