@@ -206,3 +206,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Space now starts a vault immediately on key-down. If Space remains held through the scripted vault, its completion callback applies the springboard launch. Releasing during the vault results in a normal vault.
 - The springboard uses the vault's resulting horizontal velocity, retaining 88% (minimum launch speed 30) and applying 58 studs/s upward velocity.
 - Updated the standalone controller, embedded installer and docs together. Runtime testing is performed by the user in Roblox Studio.
+
+
+## 2026-12-06 — Double-press springboard and stronger launch
+
+- Space can now trigger a springboard either by being held through the vault or by being pressed a second time while the vault is in progress.
+- Reduced the springboard re-activation cooldown to 0.25 seconds.
+- Increased upward launch speed from 58 to 72 studs/s, preserved 100% of horizontal approach momentum, and raised the minimum horizontal launch speed from 30 to 40 studs/s.
+- Kept the standalone controller and embedded installer copy synchronized. Studio runtime testing is still required.
