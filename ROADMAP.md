@@ -12,9 +12,9 @@ This version track is separate from the numbered production stages below.
 | Prototype 0.3 | Initial movement feedback experiment | Removed from source; replaced by authored-asset plan |
 | Prototype 0.4 | Connected Rooftop Run traversal course and checkpoint | Implemented in installer/source; Studio validation pending |
 | Prototype 0.5 | Skyline, rooftop/industrial dressing and lighting pass | Implemented in installer; Studio validation pending |
-| Prototype 0.6 | Traversal polish and visual-quality foundation | **In progress** — procedural viewmodel/poses/camera effects and placeholder SFX removed; stylised-realism guide added |
+| Prototype 0.6 | Traversal polish and visual-quality foundation | **In progress** — procedural viewmodel/poses/camera effects and placeholder SFX removed; realistic art-direction guide and full AAA production blueprint added |
 
-**Current target:** verify the cleaned movement installer, then create one high-quality visual vertical slice using VISUAL_QUALITY_GUIDE.md. Animation and audio are deferred to dedicated authored-asset workflows. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
+**Current target:** verify the cleaned movement installer, then create a realistic visual vertical slice in Old City using VISUAL_QUALITY_GUIDE.md and docs/production/AAA_QUALITY_VISION_AND_IMPLEMENTATION.md. The city remains five district-based regions on the existing radial map. Animation and audio are deferred to dedicated authored-asset workflows. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
 
 ## Stage 0 — Project foundations
 
@@ -107,6 +107,8 @@ Implement and test each ability independently:
 
 ## Stage 8 — Expand the city
 
+The world is district-based: Central Authority, The Heights, Old City, Industrial Quarter and Outer Districts. Preserve the radial city map. The developer-approved visual blend is near-future metropolis for The Heights/Central Authority, dystopian older-city for Old City (with industrial hints), and grounded contemporary residential for Outer Districts. Industrial Quarter remains its own district.
+
 Expand district by district:
 1. Old City.
 2. Outer Districts.
@@ -141,6 +143,10 @@ This order is a suggested production sequence, not a change to the canonical map
 ## Scope rules
 
 - Do not build the whole city before the movement prototype is fun.
+- Build the city as distinct, interconnected districts; do not flatten it into one uniform environment.
+- Prioritise a polished Old City vertical slice before expanding district coverage.
+- Use the confirmed realistic visual direction; do not revert to stylised realism without developer approval.
+- Keep the project focused: meaningful spaces and systems only.
 - Do not implement all abilities before testing the movement foundation.
 - Do not create large numbers of empty buildings.
 - Every new system must have a clear player-facing purpose.
