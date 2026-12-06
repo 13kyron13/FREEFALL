@@ -16,23 +16,10 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
-local SoundService = game:GetService("SoundService")
-local Debris = game:GetService("Debris")
 
 local player = Players.LocalPlayer
 
 local Abilities = {}
-
-local function playVoidCue(name, soundId, volume, speed)
-	local sound = Instance.new("Sound")
-	sound.Name = "FREEFALL_VOID_" .. name
-	sound.SoundId = soundId
-	sound.Volume = volume
-	sound.PlaybackSpeed = speed
-	sound.Parent = SoundService
-	sound:Play()
-	Debris:AddItem(sound, 3)
-end
 
 local CONFIG = {
 	Unlocked = { Blink = true, Pull = true, TimeShift = true, Awareness = true },
@@ -441,7 +428,6 @@ local function performBlink(destination, now)
 	ctx.applyMomentum(flatLook * carry + Vector3.new(0, vertical, 0))
 	ctx.fovKick(14)
 	screenFlash(0.45)
-	playVoidCue("Blink", "rbxasset://sounds/action_jump.mp3", 0.32, 1.65)
 end
 
 local function beginBlinkAim(now)
@@ -537,7 +523,6 @@ local function tryPull(now)
 	end
 	if ctx.pullTo(target.destination, target.ledge, CONFIG.PullSpeed) then
 		ctx.fovKick(10)
-		playVoidCue("Pull", "rbxasset://sounds/action_footsteps_plastic.mp3", 0.28, 0.58)
 	end
 end
 
@@ -556,7 +541,6 @@ local function tryTimeShift(now)
 		remote:FireServer(CONFIG.TimeShiftScale, CONFIG.TimeShiftDuration)
 	end
 	ctx.fovKick(-6)
-	playVoidCue("TimeShift", "rbxasset://sounds/action_jump.mp3", 0.3, 0.52)
 end
 
 -- Awareness ------------------------------------------------------------------
@@ -619,10 +603,8 @@ local function setAwareness(on)
 	awarenessOn = on
 	if on then
 		awarenessTimer = 0
-		playVoidCue("AwarenessOn", "rbxasset://sounds/action_jump.mp3", 0.18, 2.0)
 	else
 		clearHighlights()
-		playVoidCue("AwarenessOff", "rbxasset://sounds/action_footsteps_plastic.mp3", 0.14, 0.7)
 	end
 end
 
