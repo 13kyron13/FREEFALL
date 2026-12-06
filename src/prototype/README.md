@@ -90,3 +90,12 @@ Checked without Roblox Studio (see `DEVELOPMENT_LOG.md` for details): all Luau f
 - PULL still needs movable-object pulling.
 - Time Shift request validation is prototype-level and needs hardening before production/multiplayer.
 - Test wall-run corners, vault detection, Blink collision/landing, ledge/PULL recovery, moving platforms and death/reset behaviour in Studio.
+
+
+## Version display and zipline notes
+
+The movement LocalScript displays **FREEFALL | Prototype 0.1** in the top-left corner. The label is small, has no background, and uses 50% text transparency. Update the `GAME_VERSION` constant in both the extracted MovementController and the installer-embedded copy when the prototype version changes.
+
+Zipline models must contain BaseParts named `A` and `B` (they may be nested), and should be tagged `Zipline`. The controller also checks the generated `FREEFALL_PrototypeWorld/Ziplines` folder as a fallback if a tag is missed or arrives late. It refreshes the cable list twice per second while checking for a catch. To attach, jump into/near the cable or press Space while within the catch radius. Space jumps off; C drops.
+
+**Studio verification still required:** test the starter cable from the ramp, each long cable, both approach directions, and jump/drop at both ends. The source update is not a substitute for a Roblox Studio runtime test.
