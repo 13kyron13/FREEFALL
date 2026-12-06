@@ -379,3 +379,10 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Springboard no longer depends on a special tag, attribute or dedicated panel.
 - A held press that reaches no vaultable object falls back to a normal jump when released.
 - Studio runtime testing required; not yet verified.
+
+
+### 2026-12-06 — Vault-then-springboard input correction
+
+- Space starts vaults immediately on key-down. Holding through vault completion triggers the springboard; releasing during the vault leaves it as a normal vault.
+- Removed the old hold-to-detect-before-vault mechanism.
+- Not yet Studio-tested.
