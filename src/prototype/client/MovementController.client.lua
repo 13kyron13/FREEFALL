@@ -26,7 +26,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local GAME_VERSION = "Prototype 0.1"
+local GAME_VERSION = "Prototype 0.5"
 
 local function createVersionDisplay()
 	local playerGui = player:WaitForChild("PlayerGui")
@@ -203,6 +203,11 @@ local lastZiplineCount = -1
 local fovKick = 0
 local cameraRoll = 0
 local targetRoll = 0
+local cameraBobTime = 0
+local landingKick = 0
+local landingKickAt = 0
+local lastAirVelocityY = 0
+local movementSounds = {}
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -216,6 +221,43 @@ end
 
 local function ease(a)
 	return a * a * (3 - 2 * a)
+end
+
+-- Short, built-in Roblox effects avoid requiring uploaded audio assets for the prototype.
+local function createMovementSounds(root)
+	for _, child in ipairs(root:GetChildren()) do
+		if child.Name == "FREEFALLMovementAudio" then
+			child:Destroy()
+		end
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "FREEFALLMovementAudio"
+	folder.Parent = root
+	local definitions = {
+		Jump = { "rbxasset://sounds/action_jump.mp3", 0.32, 1.0 },
+		Land = { "rbxasset://sounds/action_get_up.mp3", 0.22, 0.9 },
+		Slide = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.24, 0.72 },
+		Vault = { "rbxasset://sounds/action_jump.mp3", 0.2, 1.25 },
+	}
+	for name, data in pairs(definitions) do
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = data[1]
+		sound.Volume = data[2]
+		sound.PlaybackSpeed = data[3]
+		sound.RollOffMaxDistance = 45
+		sound.Parent = folder
+		movementSounds[name] = sound
+	end
+end
+
+local function playMovementSound(name)
+	local sound = movementSounds[name]
+	if sound then
+		sound:Stop()
+		sound.TimePosition = 0
+		sound:Play()
+	end
 end
 
 -- True when the camera is looking toward `direction` (a flat unit vector), within FacingMinDot.
@@ -241,6 +283,9 @@ local function faceCamera(position)
 end
 
 local function startScripted(kind, duration, fov, positionAt, onFinish)
+	if kind == "vault" or kind == "mantle" or kind == "climb" then
+		playMovementSound("Vault")
+	end
 	scripted = {
 		kind = kind,
 		startTime = os.clock(),
@@ -291,6 +336,7 @@ local function startSlide()
 	end
 
 	sliding = true
+	playMovementSound("Slide")
 	slideStartTime = os.clock()
 	slideDirection = flat.Unit
 	slideInitialSpeed = flat.Magnitude
@@ -995,7 +1041,27 @@ local function applyCamera(dt, targetFov, targetCameraY)
 	local alpha = 1 - math.exp(-CONFIG.FovSmoothing * dt)
 	local goal = targetFov + fovKick
 	camera.FieldOfView = camera.FieldOfView + (goal - camera.FieldOfView) * alpha
-	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(Vector3.new(0, targetCameraY, 0), alpha)
+
+	-- Procedural first-person movement animation: rhythmic head-bob, lateral sway,
+	-- slide compression and a short landing response. It is deliberately subtle.
+	local flatSpeed = 0
+	if rootPart then
+		local velocity = rootPart.AssemblyLinearVelocity
+		flatSpeed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	end
+	local grounded = isGrounded()
+	local bobStrength = grounded and math.clamp(flatSpeed / 24, 0, 1) or 0.12
+	if sliding then
+		bobStrength = 0.3
+	end
+	cameraBobTime = cameraBobTime + dt * (4 + flatSpeed * 0.28)
+	local bobX = math.sin(cameraBobTime * 0.5) * 0.12 * bobStrength
+	local bobY = math.abs(math.cos(cameraBobTime)) * 0.1 * bobStrength
+	local landingAge = os.clock() - landingKickAt
+	local landingOffset = -landingKick * math.exp(-landingAge * 9) * 0.28
+	landingKick = landingKick * math.exp(-landingAge * 7) -- quickly settles after impact
+	local desiredOffset = Vector3.new(bobX, targetCameraY + bobY + landingOffset, 0)
+	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(desiredOffset, alpha)
 end
 
 local function update(dt)
@@ -1004,6 +1070,9 @@ local function update(dt)
 	end
 
 	local now = os.clock()
+	if not isGrounded() then
+		lastAirVelocityY = math.min(lastAirVelocityY, rootPart.AssemblyLinearVelocity.Y)
+	end
 	callAbilities("update", dt, now)
 
 	-- Scripted moves (vault, mantle, climb, pull), ziplines and hanging take over completely
@@ -1179,6 +1248,10 @@ local function onCharacterAdded(character)
 	ledgeCooldownUntil = 0
 	fovKick = 0
 	targetRoll = 0
+	cameraBobTime = 0
+	landingKick = 0
+	lastAirVelocityY = 0
+	createMovementSounds(rootPart)
 	currentSpeed = CONFIG.WalkSpeed
 	jumpBoost = 1
 	humanoid.WalkSpeed = CONFIG.WalkSpeed
@@ -1187,9 +1260,21 @@ local function onCharacterAdded(character)
 	callAbilities("onCharacterAdded", character)
 
 	humanoid.StateChanged:Connect(function(_, newState)
+		if newState == Enum.HumanoidStateType.Landed then
+			local impact = math.clamp(-lastAirVelocityY / 70, 0, 1)
+			if impact > 0.2 then
+				landingKick = math.max(landingKick, impact)
+				landingKickAt = os.clock()
+				playMovementSound("Land")
+			end
+			lastAirVelocityY = 0
+			return
+		end
 		if newState ~= Enum.HumanoidStateType.Jumping or not rootPart then
 			return
 		end
+		playMovementSound("Jump")
+		lastAirVelocityY = 0
 		if scripted or hanging or zipline then
 			return
 		end
@@ -1257,8 +1342,14 @@ RunService.Heartbeat:Connect(update)
 RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local alpha = 1 - math.exp(-CONFIG.TiltSmoothing * dt)
 	cameraRoll = cameraRoll + (targetRoll - cameraRoll) * alpha
-	if math.abs(cameraRoll) > 0.0005 then
+	local strafe = 0
+	if humanoid then
+		strafe = humanoid.MoveDirection:Dot(workspace.CurrentCamera.CFrame.RightVector)
+	end
+	local movementRoll = -strafe * math.rad(1.2)
+	local totalRoll = cameraRoll + movementRoll
+	if math.abs(totalRoll) > 0.0005 then
 		local currentCamera = workspace.CurrentCamera
-		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, cameraRoll)
+		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, totalRoll)
 	end
 end)
