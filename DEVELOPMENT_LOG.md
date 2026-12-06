@@ -1,3 +1,24 @@
+## 2026-12-06 — Visual quality reset and removal of procedural feedback
+
+**Change**
+- Removed the procedural first-person arm viewmodel and its installer creation block; deleted src/prototype/client/FirstPersonViewmodel.client.lua.
+- Removed additive Motor6D posing, procedural head-bob/landing camera response, camera roll and speed-based footsteps from the movement controller.
+- Removed movement sound creation/playback cues and the placeholder VOID ability sound helper/calls.
+- Added installer cleanup for an older FirstPersonViewmodel LocalScript and runtime cleanup for an older FREEFALLMovementAudio character folder.
+- Kept core movement, traversal, slide camera height offset, FOV transitions and ability gameplay logic.
+- Added VISUAL_QUALITY_GUIDE.md, covering stylised realism, Roblox lighting, PBR materials, modelling, architecture, atmosphere, VFX, UI, performance, asset workflow and a staged visual vertical slice.
+- Updated README, current status and roadmap. Animation/audio are now specialist-authored asset disciplines, not procedural placeholders.
+
+**Important distinction**
+- The cleanup removes effects created by our prototype code. It does not disable any standard Roblox character audio that may be configured separately in the place.
+- No replacement animation or sound assets were created.
+
+**Testing**
+- Source-level cleanup and installer synchronisation checks are required after the edits.
+- The updated installer and movement controller have not yet been runtime-tested in Roblox Studio. Developer playtest is required before treating the cleanup as verified.
+
+---
+
 ## 2026-12-06 — Prototype 0.6 movement and VOID audio foundation
 
 **Change**
