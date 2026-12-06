@@ -1,106 +1,115 @@
-# FREEFALL Movement Prototype
+# FREEFALL — Prototype 0.5
 
-This folder contains source extracted from Claude's updated one-click Roblox Studio setup script.
+This folder contains the source and one-click Roblox Studio installer for the current movement/world prototype.
 
 ## Source layout
 
-- `setup/FreefallSetup.commandbar.lua` — standalone installer that builds the test course, test district and scripts.
-- `client/MovementController.client.lua` — first-person movement controller (LocalScript).
-- `client/Abilities.lua` — VOID abilities, energy and HUD (ModuleScript; parent it under MovementController).
-- `server/FallReset.server.lua` — fall reset (Script).
+- `setup/FreefallSetup.commandbar.lua` — standalone installer for the training course, city test district, Prototype 0.4 rooftop route, Prototype 0.5 visual pass and scripts.
+- `client/MovementController.client.lua` — first-person movement, momentum, procedural movement feedback and camera effects (LocalScript).
+- `client/Abilities.lua` — BLINK, PULL, TIME SHIFT, AWARENESS, energy and HUD (ModuleScript; parented under MovementController).
+- `server/FallReset.server.lua` — fall reset and rooftop-course checkpoints (Script).
 - `server/WorldAnimator.server.lua` — moving hazards/platforms and Time Shift handler (Script).
 
 ## Installation (Roblox Studio)
 
-**Use the Command Bar installer.** It creates everything for you, so you do not need to place any script by hand.
+**Use the Command Bar installer.** It creates the world and places all scripts automatically.
 
 1. Open a **separate test place**, or make a backup of your Roblox place first.
-2. If this place ever had an earlier FREEFALL prototype, read "Older prototypes" below first.
-3. In Roblox Studio open the **View** tab and click **Command Bar**.
-4. Open `setup/FreefallSetup.commandbar.lua` on GitHub, copy the **entire** file, paste it into the Command Bar and press **Enter**.
-5. Watch the **Output** window (View → Output). Success ends with `FREEFALL ready: ...`. Red text starting `FREEFALL stopped BEFORE changing anything` means older prototype objects were found; nothing was built or changed (see below).
-6. Press **Play** (the ▶ button). You spawn in the plaza of the test district.
+2. If this place has ever contained an older FREEFALL prototype, read **Older prototypes** below.
+3. In Roblox Studio open **View → Command Bar**.
+4. Open `setup/FreefallSetup.commandbar.lua` on GitHub, copy the **entire file**, paste it into the Command Bar and press **Enter**.
+5. Watch **View → Output**. Success ends with `FREEFALL ready: Prototype 0.5 rooftop course and city test district built...`. A red `FREEFALL stopped BEFORE changing anything` message means the older-prototype safety check found something; nothing was built or changed.
+6. Press **Play**. You now spawn at the start of the Rooftop Run course.
 
-### Where everything ends up (the installer does this automatically)
+### Where everything ends up
 
 | What | Where in Studio |
 |---|---|
-| Generated world (training course, test district, ziplines, spawn) | `Workspace/FREEFALL_PrototypeWorld` |
-| `MovementController` (LocalScript) | `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient` |
-| `Abilities` (ModuleScript) | a child of `MovementController` |
-| `FallReset` and `WorldAnimator` (Scripts) | `ServerScriptService/FREEFALL_PrototypeScripts` |
+| Generated course and city | `Workspace/FREEFALL_PrototypeWorld` |
+| Movement controller | `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient/MovementController` |
+| VOID abilities module | Child of `MovementController` |
+| Fall reset/checkpoints and world animator | `ServerScriptService/FREEFALL_PrototypeScripts` |
 | Time Shift event | `ReplicatedStorage/FREEFALL_TimeShiftEvent` |
 
-The installer also sets `StarterPlayer` (first-person lock, walk speed 14, jump height 5), `Workspace.Gravity` (196.2) and a few `Lighting` values.
+The installer also sets first-person camera, starter movement settings, gravity and generated Lighting effects. It rebuilds only explicitly marked FREEFALL-owned folders.
 
-## Older prototypes
+## Older prototypes and safety
 
-Earlier versions of the installer put their scripts and folders directly in `Workspace`, `StarterPlayerScripts` and `ServerScriptService`. Leaving those next to the new copy runs two movement controllers and two world animators at once, which breaks movement.
+Earlier installers placed scripts and folders directly into Workspace, StarterPlayerScripts and ServerScriptService. Running both versions can create duplicate movement controllers and overlapping worlds.
 
-The installer now checks for these first. If it finds any, it **stops before changing anything** and lists them. You then either:
+The installer checks for recognised older FREEFALL objects and **stops before changing anything**. Either delete only the listed old FREEFALL objects yourself, or set `REMOVE_OLD_PROTOTYPE_OBJECTS = true` near the top of the installer and run it again. That switch deletes only objects the script recognises as old FREEFALL content. It never deletes your Baseplate, SpawnLocation or unrelated objects.
 
-- delete the listed objects yourself in the Explorer, or
-- change `local REMOVE_OLD_PROTOTYPE_OBJECTS = false` to `true` near the top of the installer and run it again. It then deletes **only** objects it recognises as old FREEFALL prototype objects (scripts whose source contains the header comment `-- FREEFALL`, the old `TimeShiftEvent`, and the old `TrainingCourse` / `TestDistrict` / `Ziplines` folders when they contain the old parts). Your own objects, the `Baseplate` and any `SpawnLocation` are never touched.
+If your place has its own Baseplate or SpawnLocation, it is left alone and may overlap the generated test environment. Use a separate test place to avoid that.
 
-If your place has its own `Baseplate` or `SpawnLocation` it is left alone, so it may overlap the test world. Delete or move it yourself if it gets in the way.
+## What Prototype 0.3–0.5 adds
 
-## Safety
+### Prototype 0.3 — Movement feedback
 
-The installer rebuilds only folders and scripts carrying the `FREEFALLGenerated` attribute, and refuses to replace unowned same-named instances inside its own folders. It never deletes the `Baseplate`, `SpawnLocation` or other unowned objects.
+- Procedural first-person head-bob, lateral sway, sprint lean, slide compression and landing response.
+- Subtle additive avatar poses for sprinting, sliding and wall-running, layered over Roblox's standard character animations.
+- Short jump, slide, vault and landing sound cues using built-in Roblox sound assets.
+- Existing speed, acceleration, momentum, wall-run and slide settings are preserved.
 
-The abilities are not part of the Rooftops core, so `MovementController` runs them behind a safety wrapper: if the Abilities module fails to load or throws an error, it is switched off with a `[FREEFALL] Abilities disabled ...` warning and movement keeps working.
+These are procedural prototype animations, not custom uploaded animation clips. The default Roblox locomotion animations still handle the normal walk/run/jump cycle.
 
-## Movement update test — 2026-12-06
+### Prototype 0.4 — Rooftop Run course
 
-After installing the updated source, also test:
-1. Sprint top speed should be noticeably higher, but acceleration should still build progressively rather than snapping to full speed.
-2. Release Shift while running and check that speed eases off rather than disappearing immediately.
-3. Jump from a sprint, release movement keys in mid-air, and check that horizontal momentum carries through.
-4. Land while moving and check that momentum transitions smoothly without a sudden speed reset.
-5. Try the starter zipline from its ramp, then approach other cables while airborne. Check both directions, Space to jump off, and C to drop.
-6. Check that the player cannot get stuck anchored after a zipline ends or is cancelled.
+The course is a connected route of elevated roofs. It includes:
 
-## First Studio test (about 10 minutes)
+- Sprint-jump gaps between roof sections.
+- Low vault barriers.
+- A parallel-wall wall-run corridor.
+- A marked slide runway.
+- A moving platform across a gap.
+- A rooftop zipline.
+- A mid-course checkpoint and finish arch.
 
-Controls: **WASD** move, **Shift** sprint, **Space** jump, **C** slide. Hold **Space** while running at a low obstacle to vault or mantle it. Q / E / R / F are the VOID abilities (not part of Prototype 0.1).
+The original straight training course and larger city test district remain in the place.
 
-The training course is a straight route about 250 studs from the spawn: leave the plaza, follow the street to its end, cross the long white bridge, and you reach the first white platform. Please report, for each line, **Pass / Fail / Notes**:
+### Prototype 0.5 — Visual environment pass
 
-1. Installer finished with `FREEFALL ready` and no red errors in Output.
-2. First-person camera: mouse looks around, you cannot leave first person.
-3. Sprint: holding Shift builds speed over about 2 seconds rather than instantly; FOV widens.
-4. Jump: low and snappy rather than floaty. Check whether the jump height feels right or too low.
-5. Sprint jump: the 14-stud gap on the training course should clear after about 1.5 seconds of sprinting, and should NOT clear from a standing start.
-6. Slide: sprint then press C. You should surge forward and the camera should dip.
-7. Vault: sprint at the low red block on the runway while holding Space. You should go over it without stopping.
-8. Mantle: the same, at the wide grey block further along.
-9. Audio: write down which sounds you hear (footsteps, jump, landing) and which are missing (slide, vault).
-10. Copy anything starting with `[FREEFALL]` or any red text from the Output window.
+- Futuristic glass-and-concrete skyline around the new route.
+- Rooftop HVAC units, vents, illuminated edges and route beacons.
+- Industrial pipes and stacks.
+- Late-afternoon lighting, atmosphere, colour grading, restrained bloom and sun rays.
 
-## Verification status
+This is a stronger prototype environment, not the final complete city or finished Old City block.
 
-Checked without Roblox Studio (see `DEVELOPMENT_LOG.md` for details): all Luau files parse, no undefined names, installer and extracted scripts are identical, a simulated test world ran the movement scripts through sprint, jump, slide, vault, mantle, ledge, zipline and ability scenarios without errors, and the installer's safety logic was exercised against simulated places. **None of this is a Roblox Studio test.** The simulation is an approximation and cannot confirm real Roblox behaviour or feel.
+## Controls
 
-## Limitations
+- **WASD:** move
+- **Shift:** sprint
+- **Space:** jump; hold while approaching a low obstacle to vault; wall-jump during/just after a wall-run; jump off a zipline
+- **C:** slide; drop from a ledge or zipline
+- **Q / E / R / F:** prototype VOID abilities (optional; not required to complete Rooftop Run)
 
-- The installer remains the runnable, self-contained source. Extracted scripts are editable copies of its embedded scripts; keep both copies in sync when changing gameplay code.
-- Nothing in this folder has been tested in Roblox Studio yet.
-- Movement audio beyond Roblox's default character sounds is not implemented, and there is no dedicated rooftop route yet (only the straight training course and the test district).
-- Guards are visual placeholders without patrol/detection AI.
+## Prototype 0.5 Studio test checklist
+
+Please test in this order and report **Pass / Fail / Notes**:
+
+1. Installer completes with the `FREEFALL ready` message and no red Output errors.
+2. Spawn: you appear on the first rooftop, facing along the course.
+3. Sprint: speed builds progressively; the camera widens and bobs subtly.
+4. Jump and landing: jump cue plays and a harder landing gives a short camera response.
+5. Slide: press C while sprinting; the camera dips and the slide cue plays.
+6. Vault: hold Space while sprinting at each low red barrier.
+7. Wall-run: jump into the parallel-wall corridor while moving quickly and hold a movement direction.
+8. Moving platform: cross the gap using the amber platform.
+9. Zipline: approach the glowing cable from the taller roof; Space jumps off and C drops.
+10. Checkpoint: touch the mid-course checkpoint, then deliberately fall. You should respawn at the checkpoint rather than the start.
+11. Finish: reach the finish arch.
+12. Visuals: check whether the lighting is too dark/bright, the fog obscures the route, or any props block movement.
+13. Output: copy any red errors or messages beginning with `[FREEFALL]`.
+
+## Verification and known limitations
+
+- The controller and its installer-embedded copy are kept synchronised.
+- The checkpoint script and installer-embedded copy are kept synchronised.
+- Source-level inspection has been performed, but **this Prototype 0.5 build has not been run in Roblox Studio**. Do not treat the course, sounds, lighting, checkpoint or movement feel as runtime-verified until you test it.
+- Built-in Roblox sound asset availability can vary; report any sound that does not play.
+- Procedural pose offsets may need tuning for the avatar rig type (R6/R15).
+- The course's wall-run, moving platform and zipline need real physics testing.
+- Guards remain visual placeholders without patrol/detection AI.
 - PULL still needs movable-object pulling.
-- Time Shift request validation is prototype-level and needs hardening before production/multiplayer.
-- Test wall-run corners, vault detection, Blink collision/landing, ledge/PULL recovery, moving platforms and death/reset behaviour in Studio.
-
-
-## Version display and zipline notes
-
-The movement LocalScript displays **FREEFALL | Prototype 0.1** in the top-right corner. The label is small, has no background, and uses 50% text transparency. SprintSpeed remains 34 studs/s as the normal powered-speed target, but it is no longer a hard cap: momentum from movement, jumps and ziplines can exceed it. Above-target speed is preserved while sprint is held and naturally brakes when sprint is released. Update the `GAME_VERSION` constant in both the extracted MovementController and the installer-embedded copy when the prototype version changes.
-
-Zipline models must contain BaseParts named `A` and `B` (they may be nested), and should be tagged `Zipline`. The controller also checks the generated `FREEFALL_PrototypeWorld/Ziplines` folder as a fallback if a tag is missed or arrives late. It refreshes the cable list twice per second while checking for a catch. To attach, jump into/near the cable or press Space while within the catch radius. Space jumps off; C drops.
-
-**Studio verification still required:** test the starter cable from the ramp, each long cable, both approach directions, and jump/drop at both ends. The source update is not a substitute for a Roblox Studio runtime test.
-
-
-## Ground momentum cap — 2026-12-06
-
-Momentum remains uncapped while airborne and during wall-runs. After **1.0 continuous second on ordinary ground**, horizontal speed is capped at **34 studs/s** (the normal sprint target). Touching down and jumping again before that second expires resets the ground timer, so quick jump chains preserve their momentum. Leaving the ground or entering a wall-run also resets the timer. This is a sustained-ground-contact cap, not an immediate landing clamp.
+- TIME SHIFT server request validation is prototype-level and needs hardening before production/multiplayer.
+- The installer is a long Command Bar paste. If Roblox Studio rejects it, report the first Output error rather than rerunning repeatedly.
