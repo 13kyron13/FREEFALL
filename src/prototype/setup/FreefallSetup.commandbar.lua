@@ -885,6 +885,7 @@ local sprintHeld = false
 local sliding = false
 local slideStartTime = 0
 local slideDirection = Vector3.zero
+local slideInitialSpeed = 0
 local lastSlideEnd = 0
 local currentSpeed = CONFIG.WalkSpeed
 local groundedSince = nil -- starts only during continuous, non-wall ground contact
@@ -1014,11 +1015,14 @@ local function startSlide()
 	sliding = true
 	slideStartTime = os.clock()
 	slideDirection = flat.Unit
+	slideInitialSpeed = flat.Magnitude
+	groundedSince = nil -- a slide starts a fresh ground-cap delay when it ends
 end
 
 local function stopSlide(endSpeed)
 	sliding = false
 	lastSlideEnd = os.clock()
+	groundedSince = nil -- restart the one-second ground timer after sliding
 	-- Carry the slide's speed forward. If Shift is still held, update() accelerates
 	-- back up to sprint speed, so sprinting continues after a slide.
 	currentSpeed = endSpeed
@@ -1769,7 +1773,10 @@ local function update(dt)
 
 	if sliding then
 		local t = (now - slideStartTime) / CONFIG.SlideDuration
-		local speed = CONFIG.SlideStartSpeed + (CONFIG.SlideEndSpeed - CONFIG.SlideStartSpeed) * math.clamp(t, 0, 1)
+		-- Start from the actual incoming speed and bleed it off gradually. Never snap
+		-- the player to a fixed slide speed, so fast entries keep their momentum.
+		local slideProgress = ease(math.clamp(t, 0, 1))
+		local speed = slideInitialSpeed + (CONFIG.SlideEndSpeed - slideInitialSpeed) * slideProgress
 
 		if t >= 1 or not isGrounded() then
 			stopSlide(math.max(speed, CONFIG.WalkSpeed))
@@ -1794,9 +1801,12 @@ local function update(dt)
 		tryStartWallRun(moving)
 	end
 
-	-- Only cap momentum after one uninterrupted second on ordinary ground.
-	-- Leaving the floor (including an immediate jump) or wall-running resets the timer.
-	if isGrounded() and not wallRunning then
+	-- Sliding is a temporary momentum-preserving state: it bypasses the cap and
+	-- continually resets the timer. The full one-second delay starts after the slide ends.
+	-- Airborne movement, wall-running and immediate jump chains also remain uncapped.
+	if sliding then
+		groundedSince = nil
+	elseif isGrounded() and not wallRunning then
 		groundedSince = groundedSince or now
 		if now - groundedSince >= CONFIG.GroundMomentumCapDelay then
 			local velocity = rootPart.AssemblyLinearVelocity
