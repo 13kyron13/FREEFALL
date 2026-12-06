@@ -13,6 +13,35 @@
 
 # FREEFALL — Development Log
 
+## 2026-12-06 — Prototype 0.3–0.5 implementation
+
+**Prototype 0.3 — Movement feedback**
+- Added subtle procedural first-person head-bob, lateral sway, sprint lean, slide compression and landing response.
+- Added additive avatar poses for sprinting, sliding and wall-running, layered over Roblox's standard locomotion animation.
+- Added short jump, slide, vault and landing sound cues using built-in Roblox sound assets.
+
+**Prototype 0.4 — Rooftop Run**
+- Added a dedicated elevated traversal route with sprint-jump gaps, vault barriers, a wall-run corridor, a marked slide runway, moving platform, zipline, mid-course checkpoint and finish arch.
+- Moved the generated spawn to the Rooftop Run starting roof while retaining the original training course and test district.
+- Added server-side checkpoint registration and respawn-position restoration.
+
+**Prototype 0.5 — Environment**
+- Added a stylised glass/concrete skyline, rooftop HVAC props, illuminated roof edges and route beacons, industrial pipes and stacks.
+- Added a late-afternoon lighting pass with Atmosphere, Bloom, ColorCorrection and SunRays effects.
+- Updated the in-game version label to Prototype 0.5.
+
+**Files**
+- Updated `src/prototype/client/MovementController.client.lua` and its installer-embedded copy.
+- Updated `src/prototype/server/FallReset.server.lua` and its installer-embedded copy.
+- Updated `src/prototype/setup/FreefallSetup.commandbar.lua`.
+- Updated `src/prototype/README.md`, `CURRENT_STATUS.md` and `ROADMAP.md`.
+
+**Testing**
+- Source structure and installer/controller synchronisation checks only.
+- **Not run in Roblox Studio.** Audio asset playback, R6/R15 pose behaviour, collision, wall-running, moving-platform carry, zipline catches, checkpoint respawn, lighting and overall performance all require a real Studio playtest.
+
+---
+
 Chronological record of meaningful project changes. New entries go at the top.
 
 ## 2026-12-06 — Zipline detection hardening and version label
