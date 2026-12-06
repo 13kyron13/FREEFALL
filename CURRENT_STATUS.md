@@ -17,6 +17,7 @@ This file is the quick hand-off reference for any contributor. The latest GitHub
 - Moving-platform carry is implemented client-side for tagged sliding `Mover` platforms.
 - The Rooftop Run installer now adds a marked `SpringboardPanel` between the slide and machinery roofs.
 - **Prototype 0.6:** added a separate first-person viewmodel LocalScript with procedural idle, run, sprint, airborne and landing arm motion.
+- **Prototype 0.6 audio pass:** added speed-responsive footsteps and event cues for jump, land, slide, vault, ledge grab, shimmy, wall-run, zipline, springboard and core VOID abilities. Current sounds are temporary built-in Roblox placeholders.
 - The viewmodel uses a clean light-sleeve/red-glove visual style; it is local-only and camera-attached.
 - The in-game version label now reads **Prototype 0.6**.
 - **Runtime status:** these changes are committed but have not yet been tested in Roblox Studio. Installer, physics, sound playback, checkpoint respawn, avatar pose compatibility and performance all need developer verification.
