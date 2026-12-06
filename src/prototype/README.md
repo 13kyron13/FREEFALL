@@ -113,3 +113,10 @@ Please test in this order and report **Pass / Fail / Notes**:
 - PULL still needs movable-object pulling.
 - TIME SHIFT server request validation is prototype-level and needs hardening before production/multiplayer.
 - The installer is a long Command Bar paste. If Roblox Studio rejects it, report the first Output error rather than rerunning repeatedly.
+
+
+## Springboarding and ledge shimmy
+
+- Springboard surfaces: tag a BasePart or Model with `Springboard`, or set `FREEFALLSpringboard` to boolean `true`. Contact at sufficient running speed launches the player upward while retaining most horizontal momentum.
+- Ledge controls: while hanging, press **A** to shimmy left and **D** to shimmy right along a continuous ledge. Press **W** or **Space** to climb up; **C** drops.
+- Shimmying checks for a connected ledge at a similar height and refuses to move across gaps.
