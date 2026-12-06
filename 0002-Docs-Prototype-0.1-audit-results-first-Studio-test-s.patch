@@ -1,0 +1,191 @@
+From c50df519581c4de1cae511881e4aad0eb1531874 Mon Sep 17 00:00:00 2001
+From: "Claude (Lead Developer)" <claude-noreply@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 01:15:30 +0000
+Subject: [PATCH 2/2] Docs: Prototype 0.1 audit results, first Studio test
+ steps, log and status updates
+
+Separates verified checks, potential issues and tests that still require the developer. Adds step-by-step Studio install, script placement table, older-prototype handling and a first-test checklist.
+---
+ CURRENT_STATUS.md       | 29 ++++++++++++++++--
+ DEVELOPMENT_LOG.md      | 22 +++++++++++++
+ src/prototype/README.md | 68 ++++++++++++++++++++++++++++++++++-------
+ 3 files changed, 106 insertions(+), 13 deletions(-)
+
+diff --git a/CURRENT_STATUS.md b/CURRENT_STATUS.md
+index 82eeb94..f80ede2 100644
+--- a/CURRENT_STATUS.md
++++ b/CURRENT_STATUS.md
+@@ -210,7 +210,7 @@ Claude's updated one-click Roblox Studio Command Bar setup script is now preserv
+ 
+ The installer now groups generated world content under `Workspace/FREEFALL_PrototypeWorld`, server scripts under `ServerScriptService/FREEFALL_PrototypeScripts`, and the movement LocalScript under `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient`. The Abilities ModuleScript is parented under MovementController. The Time Shift RemoteEvent is namespaced as `ReplicatedStorage/FREEFALL_TimeShiftEvent`.
+ 
+-**Installer safety correction:** the previous cleanup deleted Workspace objects by name, including `Baseplate` and `SpawnLocation`, and could replace same-named scripts. The updated installer only rebuilds explicitly marked FREEFALL-owned folders and refuses to replace unowned same-named scripts. Objects from older installer versions are intentionally left alone because their ownership cannot be proven; inspect and remove old test objects manually if needed.
++**Installer safety correction:** the previous cleanup deleted Workspace objects by name, including `Baseplate` and `SpawnLocation`, and could replace same-named scripts. The updated installer only rebuilds explicitly marked FREEFALL-owned folders and refuses to replace unowned same-named scripts. Objects from older installer versions are never deleted silently. Since 2026-12-05 the installer first checks for them and **stops before changing anything**, listing what it found; the developer either deletes them or sets `REMOVE_OLD_PROTOTYPE_OBJECTS = true`, which removes only objects recognised as old FREEFALL prototype objects.
+ 
+ Prototype features in the supplied code include sprint/acceleration, slide, vault, wall-run/wall-jump, ledge grab/climbing, ziplines, BLINK, PULL, TIME SHIFT, AWARENESS, energy/HUD, a training course and a multi-district test environment with moving platforms/hazards, camera and guard placeholders.
+ 
+@@ -222,6 +222,30 @@ Known limitations and required tests:
+ - The extracted files are editable copies of scripts embedded in the standalone installer. Keep both copies in sync when changing gameplay code.
+ - **Not verified:** this repository update has not been run in Roblox Studio. Do not assume the installer or movement systems work correctly until the developer tests them.
+ 
++### Prototype 0.1 audit — 2026-12-05 (Claude)
++
++**Verified without Roblox Studio** (none of this is a Studio test):
++- All five Luau files parse and have no undefined names; the four embedded scripts are identical to the extracted files.
++- A simulated Roblox world (an approximation written for this audit, not committed) ran the real scripts through 12 scenarios without errors: idle, sprint ramp, sprint jump, slide, vault, no-Space-no-vault, mantle, ledge grab only when facing, zipline grab/ride/jump-off, abilities, death. Simulated numbers: sprint reaches 26 studs/s after about 2 s; full-speed sprint jump is about 4.6 studs high, 0.38 s in the air and about 17 studs long (about 11 studs after 0.4 s of sprinting, about 16 studs after 1.5 s).
++- The installer's older-prototype check and ownership logic were run against simulated places (fresh, old prototype present, switch on, look-alike developer objects, rerun).
++
++**Problems found and fixed:**
++- The installer left older prototype objects in place and built a second copy beside them (two movement controllers, two world animators, overlapping worlds). It now stops and lists them first.
++- Any error inside the Abilities module aborted the whole movement update for that frame (in simulation, sprint and slide stopped working). Abilities now run behind a guard so movement keeps working and a warning is printed.
++
++**Potential issues, not verified:**
++- Jump boost timing: the Jumping-state handler rewrites horizontal velocity and keeps the current vertical velocity. If Roblox applies the jump impulse after that event, jumps could come out low. First suspect if jumps feel wrong.
++- Roblox's own air control may slow the boosted air speed.
++- Slide re-applies velocity every Heartbeat after Humanoid physics; it may feel jittery. Slide cannot pass under low obstacles (no collision shrink).
++- Vault and mantle use fixed-height raycasts and may misfire near parapets or odd geometry.
++- Moving platforms are moved by the server; whether the player is carried is unconfirmed.
++- Movement audio: no audio in our scripts. Roblox's default character sounds may cover footsteps, jump and landing; slide and vault have no sound.
++- The Command Bar must accept a paste of about 2,650 lines.
++
++**Not yet built for Prototype 0.1:** a dedicated rooftop route (only the straight training course and the test district exist) and movement feedback beyond FOV and the slide camera dip (head bob, landing feedback, sounds).
++
++**Requires the developer in Roblox Studio:** the first-test checklist in `src/prototype/README.md`.
++
+ ## 14. Development priorities
+ 
+ The staged production plan is in [ROADMAP.md](ROADMAP.md). Immediate priority is a small first-person rooftop movement prototype, not the full city.
+@@ -249,7 +273,8 @@ No enemies, story campaign, full city or VOID ability systems are required for t
+ 
+ ## 16. Open questions / unverified items
+ 
+-- Has the latest movement-course Command Bar script been run in Roblox Studio?
++- Has the current installer been run in Roblox Studio? (Earlier in chat the developer reported that ziplines did not work in an older build and that the map and graphics felt lacking; zipline fixes were made afterwards and have not been retested.)
++- Which sounds does Roblox's default character audio actually provide in this prototype?
+ - Which specific movement bugs remain after the next in-Studio test?
+ - What is the final name of the game? FREEFALL is a working title.
+ - What is the final visual style guide and colour palette?
+diff --git a/DEVELOPMENT_LOG.md b/DEVELOPMENT_LOG.md
+index d9c8590..891ef9d 100644
+--- a/DEVELOPMENT_LOG.md
++++ b/DEVELOPMENT_LOG.md
+@@ -2,6 +2,28 @@
+ 
+ Chronological record of meaningful project changes. New entries go at the top.
+ 
++## 2026-12-05 — Prototype 0.1 audit: ability isolation and older-prototype check
++
++**Change**
++- `MovementController`: the Abilities module is now loaded and called behind `pcall`. If it fails to load or throws, it is disabled with a one-time warning and movement keeps working.
++- Installer: new "0. Older prototype check". It lists older FREEFALL scripts, events and world folders and stops before changing anything; the optional `REMOVE_OLD_PROTOTYPE_OBJECTS = true` switch deletes only objects recognised as old FREEFALL prototype objects. Embedded MovementController updated to match the extracted file.
++- `src/prototype/README.md`: step-by-step install instructions, where everything ends up, older-prototype handling, first Studio test checklist, verification status.
++- `CURRENT_STATUS.md`: added the Prototype 0.1 audit (verified / fixed / potential issues / developer tests).
++
++**Reason**
++- Prepare the existing prototype for its first proper Studio test. Without the check, a place that already holds an older prototype would run duplicate controllers and animators; without the guard, a bug in the unverified abilities code could stop sprint, jump and slide.
++
++**Testing (no Roblox Studio runtime test)**
++- Luau syntax and undefined-name checks on all five files; embedded copies verified identical to extracted files.
++- Simulated Roblox world (approximation, not committed): 12 movement scenarios passed; a deliberately broken Abilities module stops sprint and slide in the old controller and no longer does in the new one.
++- Installer logic exercised against five simulated places, including look-alike developer objects (nothing of theirs deleted).
++
++**Known follow-up**
++- Developer to run the first Studio test (checklist in `src/prototype/README.md`) and report results.
++- Not built yet: movement audio beyond Roblox defaults, movement feedback (head bob, landing), a dedicated rooftop route, slide-under-obstacle.
++
++---
++
+ ## 2026-12-04 — Prototype source organised and installer made safer
+ 
+ **Change**
+diff --git a/src/prototype/README.md b/src/prototype/README.md
+index 66997c4..189eec2 100644
+--- a/src/prototype/README.md
++++ b/src/prototype/README.md
+@@ -10,26 +10,72 @@ This folder contains source extracted from Claude's updated one-click Roblox Stu
+ - `server/FallReset.server.lua` — fall reset (Script).
+ - `server/WorldAnimator.server.lua` — moving hazards/platforms and Time Shift handler (Script).
+ 
+-## Installation
++## Installation (Roblox Studio)
+ 
+-**Recommended for the current prototype:** use the Command Bar installer.
++**Use the Command Bar installer.** It creates everything for you, so you do not need to place any script by hand.
+ 
+-1. Open a separate test place or make a backup of your Roblox place.
+-2. In Roblox Studio, open **View → Command Bar**.
+-3. Paste the complete contents of `setup/FreefallSetup.commandbar.lua`.
+-4. Press Enter and wait for the output message.
+-5. Press Play and test the movement course and district.
++1. Open a **separate test place**, or make a backup of your Roblox place first.
++2. If this place ever had an earlier FREEFALL prototype, read "Older prototypes" below first.
++3. In Roblox Studio open the **View** tab and click **Command Bar**.
++4. Open `setup/FreefallSetup.commandbar.lua` on GitHub, copy the **entire** file, paste it into the Command Bar and press **Enter**.
++5. Watch the **Output** window (View → Output). Success ends with `FREEFALL ready: ...`. Red text starting `FREEFALL stopped BEFORE changing anything` means older prototype objects were found; nothing was built or changed (see below).
++6. Press **Play** (the ▶ button). You spawn in the plaza of the test district.
+ 
+-The installer places generated world content in `Workspace/FREEFALL_PrototypeWorld`, server scripts in `ServerScriptService/FREEFALL_PrototypeScripts`, and the movement LocalScript in `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient`. The Abilities ModuleScript is a child of MovementController. It creates `ReplicatedStorage/FREEFALL_TimeShiftEvent`.
++### Where everything ends up (the installer does this automatically)
+ 
+-## Safety changes
++| What | Where in Studio |
++|---|---|
++| Generated world (training course, test district, ziplines, spawn) | `Workspace/FREEFALL_PrototypeWorld` |
++| `MovementController` (LocalScript) | `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient` |
++| `Abilities` (ModuleScript) | a child of `MovementController` |
++| `FallReset` and `WorldAnimator` (Scripts) | `ServerScriptService/FREEFALL_PrototypeScripts` |
++| Time Shift event | `ReplicatedStorage/FREEFALL_TimeShiftEvent` |
+ 
+-The installer no longer deletes `Baseplate`, `SpawnLocation`, or arbitrary same-named scripts. It rebuilds only folders carrying the `FREEFALLGenerated` attribute. Existing objects created by older versions are deliberately left untouched because their ownership cannot be proven; remove old test objects manually after checking them.
++The installer also sets `StarterPlayer` (first-person lock, walk speed 14, jump height 5), `Workspace.Gravity` (196.2) and a few `Lighting` values.
++
++## Older prototypes
++
++Earlier versions of the installer put their scripts and folders directly in `Workspace`, `StarterPlayerScripts` and `ServerScriptService`. Leaving those next to the new copy runs two movement controllers and two world animators at once, which breaks movement.
++
++The installer now checks for these first. If it finds any, it **stops before changing anything** and lists them. You then either:
++
++- delete the listed objects yourself in the Explorer, or
++- change `local REMOVE_OLD_PROTOTYPE_OBJECTS = false` to `true` near the top of the installer and run it again. It then deletes **only** objects it recognises as old FREEFALL prototype objects (scripts whose source contains the header comment `-- FREEFALL`, the old `TimeShiftEvent`, and the old `TrainingCourse` / `TestDistrict` / `Ziplines` folders when they contain the old parts). Your own objects, the `Baseplate` and any `SpawnLocation` are never touched.
++
++If your place has its own `Baseplate` or `SpawnLocation` it is left alone, so it may overlap the test world. Delete or move it yourself if it gets in the way.
++
++## Safety
++
++The installer rebuilds only folders and scripts carrying the `FREEFALLGenerated` attribute, and refuses to replace unowned same-named instances inside its own folders. It never deletes the `Baseplate`, `SpawnLocation` or other unowned objects.
++
++The abilities are not part of the Rooftops core, so `MovementController` runs them behind a safety wrapper: if the Abilities module fails to load or throws an error, it is switched off with a `[FREEFALL] Abilities disabled ...` warning and movement keeps working.
++
++## First Studio test (about 10 minutes)
++
++Controls: **WASD** move, **Shift** sprint, **Space** jump, **C** slide. Hold **Space** while running at a low obstacle to vault or mantle it. Q / E / R / F are the VOID abilities (not part of Prototype 0.1).
++
++The training course is a straight route about 250 studs from the spawn: leave the plaza, follow the street to its end, cross the long white bridge, and you reach the first white platform. Please report, for each line, **Pass / Fail / Notes**:
++
++1. Installer finished with `FREEFALL ready` and no red errors in Output.
++2. First-person camera: mouse looks around, you cannot leave first person.
++3. Sprint: holding Shift builds speed over about 2 seconds rather than instantly; FOV widens.
++4. Jump: low and snappy rather than floaty. Check whether the jump height feels right or too low.
++5. Sprint jump: the 14-stud gap on the training course should clear after about 1.5 seconds of sprinting, and should NOT clear from a standing start.
++6. Slide: sprint then press C. You should surge forward and the camera should dip.
++7. Vault: sprint at the low red block on the runway while holding Space. You should go over it without stopping.
++8. Mantle: the same, at the wide grey block further along.
++9. Audio: write down which sounds you hear (footsteps, jump, landing) and which are missing (slide, vault).
++10. Copy anything starting with `[FREEFALL]` or any red text from the Output window.
++
++## Verification status
++
++Checked without Roblox Studio (see `DEVELOPMENT_LOG.md` for details): all Luau files parse, no undefined names, installer and extracted scripts are identical, a simulated test world ran the movement scripts through sprint, jump, slide, vault, mantle, ledge, zipline and ability scenarios without errors, and the installer's safety logic was exercised against simulated places. **None of this is a Roblox Studio test.** The simulation is an approximation and cannot confirm real Roblox behaviour or feel.
+ 
+ ## Limitations
+ 
+ - The installer remains the runnable, self-contained source. Extracted scripts are editable copies of its embedded scripts; keep both copies in sync when changing gameplay code.
+-- This repository update has not been tested in Roblox Studio.
++- Nothing in this folder has been tested in Roblox Studio yet.
++- Movement audio beyond Roblox's default character sounds is not implemented, and there is no dedicated rooftop route yet (only the straight training course and the test district).
+ - Guards are visual placeholders without patrol/detection AI.
+ - PULL still needs movable-object pulling.
+ - Time Shift request validation is prototype-level and needs hardening before production/multiplayer.
+-- 
+2.43.0
+
