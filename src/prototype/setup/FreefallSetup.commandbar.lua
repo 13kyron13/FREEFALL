@@ -629,10 +629,7 @@ for i = 1, 8 do
 		Vector3.new(782 + i * 4, 31.06, 300), coursePalette.amber, Enum.Material.Neon)
 	ghost(stripe)
 end
--- Catalyst-style springboard: run into the marked panel to launch across the gap.
-local springboardPanel = part(rooftopCourse, "SpringboardPanel", Vector3.new(1, 8, 12), Vector3.new(830, 35, 300), coursePalette.red, Enum.Material.Neon)
-CollectionService:AddTag(springboardPanel, "Springboard")
-springboardPanel:SetAttribute("FREEFALLSpringboard", true)
+-- Springboarding is now a movement input on every obstacle recognised by the vault detector.
 
 -- Wall-run corridor across the gap. The parallel walls sit close enough for the controller's side casts.
 part(rooftopCourse, "WallRunLeft", Vector3.new(28, 12, 2), Vector3.new(770, 30, 296), coursePalette.red, Enum.Material.Metal)
