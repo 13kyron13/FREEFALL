@@ -323,3 +323,11 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - The lower rate affects speed gained while airborne, not carried momentum; airborne and wall-running movement remain uncapped.
 - The 34 studs/s cap activates only after one uninterrupted second on ordinary ground; jumping earlier resets the grounded timer.
 - Studio testing is required to tune the feel in live play.
+
+
+## 2026-12-06 — Sprint and air acceleration tuning
+
+- Sprint target and delayed grounded momentum cap reduced from 34 to **30 studs/s**.
+- Air acceleration reduced from 3 to **1.5**; this slows additional speed gain in the air without removing carried momentum.
+- Normal ground acceleration remains 9. Airborne and wall-running momentum remain uncapped under the existing rules.
+- Studio testing is required to confirm the new feel.
