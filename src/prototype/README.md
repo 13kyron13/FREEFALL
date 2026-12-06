@@ -134,8 +134,7 @@ Please test in this order and report **Pass / Fail / Notes**:
 
 ### Space: vault or springboard
 
-- Tap Space near a valid vaultable obstacle to perform a normal vault (or mantle where the obstacle is too deep).
-- Hold Space while running toward a vaultable obstacle to springboard over it. The launch retains 88% of horizontal momentum (minimum 30 studs/s) and launches upward at 58 studs/s.
-- Springboarding is detected from the same geometry used by vault detection; objects do not need a `Springboard` tag or attribute.
-- If a held Space press does not meet a vaultable obstacle, releasing Space performs a normal jump.
-- Roblox Studio testing is required to tune the tap/hold threshold and confirm interaction with ziplines, ledges and ordinary jumping.
+- Press Space near a valid vaultable obstacle to start the normal vault immediately.
+- Keep holding Space until the vault completes to springboard from the landing, retaining 88% of horizontal momentum (minimum 30 studs/s) and launching upward at 58 studs/s.
+- Release Space during the vault to complete a normal vault without springboarding.
+- Springboarding uses the same geometry accepted by the vault detector; no special obstacle tag or attribute is required.
