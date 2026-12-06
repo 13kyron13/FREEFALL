@@ -331,3 +331,10 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Air acceleration reduced from 3 to **1.5**; this slows additional speed gain in the air without removing carried momentum.
 - Normal ground acceleration remains 9. Airborne and wall-running momentum remain uncapped under the existing rules.
 - Studio testing is required to confirm the new feel.
+
+
+## 2026-12-06 — Slide momentum update
+
+- Sliding now preserves the actual incoming horizontal speed and eases it down gradually rather than forcing a fixed slide-speed curve.
+- The ground momentum cap is bypassed for the entire slide. The one-second grounded cap timer is reset while sliding and starts fresh after the slide ends.
+- Controller and installer copies are synchronized. Studio testing required; not runtime-verified.
