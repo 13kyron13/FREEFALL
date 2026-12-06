@@ -125,3 +125,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Reduced airborne acceleration from **3 to 1.5**, so gaining additional speed in the air is slower while carried momentum remains uncapped.
 - Ground acceleration remains **9**; wall-running remains uncapped. Installer and extracted controller synchronised.
 - **Roblox Studio testing required; not runtime-verified.**
+
+
+## 2026-12-06 — Slide momentum preservation
+
+- Slides now begin at the player's actual incoming horizontal speed instead of snapping to a fixed 42 studs/s.
+- Slide speed eases gradually toward the configured slide end speed, preserving faster entry momentum throughout the slide.
+- The ground momentum cap is disabled while sliding, and the one-second grounded timer is reset throughout the slide and restarted after it ends.
+- The standalone movement controller and Command Bar installer copy are synchronized. **Roblox Studio testing is still required; not runtime-verified.**
