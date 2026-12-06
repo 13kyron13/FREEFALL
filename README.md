@@ -5,9 +5,16 @@ FREEFALL is a single-player, first-person, open-world parkour, stealth and actio
 **Project status:** Early development / prototype  
 **Working title:** FREEFALL  
 **Development model:** Solo  
-**Visual direction:** Stylised futuristic realism
+**Visual direction:** Realistic, naturalistic presentation
 
 The experience takes inspiration from the fluid movement of *Mirror's Edge* and the player-choice, stealth and world design of *Dishonored*. It aims to combine fast, expressive traversal with a believable dystopian city, meaningful characters and flexible mission approaches.
+
+## Creative and production vision
+
+- [Complete AAA quality vision and implementation blueprint](docs/production/AAA_QUALITY_VISION_AND_IMPLEMENTATION.md)
+- [City and five-district design bible](docs/world/CITY_AND_DISTRICT_DESIGN_BIBLE.md)
+- [Production tools, asset sources and inspiration library](docs/production/TOOLS_ASSETS_AND_REFERENCE_LIBRARY.md)
+- [Visual quality guide](VISUAL_QUALITY_GUIDE.md)
 
 ## Start here
 
