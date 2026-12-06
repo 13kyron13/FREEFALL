@@ -1205,6 +1205,8 @@ local landingKick = 0
 local landingKickAt = 0
 local lastAirVelocityY = 0
 local movementSounds = {}
+local footstepTimer = 0
+local footstepIndex = 0
 local poseMotors = {}
 
 local rayParams = RaycastParams.new()
@@ -1285,6 +1287,12 @@ local function createMovementSounds(root)
 		Land = { "rbxasset://sounds/action_get_up.mp3", 0.22, 0.9 },
 		Slide = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.24, 0.72 },
 		Vault = { "rbxasset://sounds/action_jump.mp3", 0.2, 1.25 },
+		Footstep = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.12, 1.0 },
+		LedgeGrab = { "rbxasset://sounds/action_jump.mp3", 0.16, 0.82 },
+		Shimmy = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.1, 0.72 },
+		WallRun = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.14, 1.12 },
+		Zipline = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.13, 0.62 },
+		Springboard = { "rbxasset://sounds/action_jump.mp3", 0.28, 1.38 },
 	}
 	for name, data in pairs(definitions) do
 		local sound = Instance.new("Sound")
@@ -1298,11 +1306,12 @@ local function createMovementSounds(root)
 	end
 end
 
-local function playMovementSound(name)
+local function playMovementSound(name, playbackSpeed)
 	local sound = movementSounds[name]
 	if sound then
 		sound:Stop()
 		sound.TimePosition = 0
+		if playbackSpeed then sound.PlaybackSpeed = playbackSpeed end
 		sound:Play()
 	end
 end
@@ -1480,6 +1489,7 @@ local function tryStartWallRun(moving)
 
 	local normal = Vector3.new(hit.Normal.X, 0, hit.Normal.Z).Unit
 	wallRunning = true
+	playMovementSound("WallRun")
 	wallRunStart = now
 	wallSide = side
 	wallNormal = normal
@@ -1718,7 +1728,7 @@ local function tryVault()
 				rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
 				currentSpeed = launch.Magnitude
 				jumpBoost = 1
-				playMovementSound("Jump")
+				playMovementSound("Springboard")
 			end
 		end
 	end)
@@ -1793,6 +1803,7 @@ local function beginHang(ledge)
 		hanging = true
 		hangData = ledge
 		hangStart = os.clock()
+		playMovementSound("LedgeGrab")
 	end)
 end
 
@@ -1831,6 +1842,7 @@ local function tryStartShimmy(side)
 	local target = Vector3.new(nextLedge.facePoint.X, nextLedge.topY - CONFIG.HangDrop, nextLedge.facePoint.Z)
 		+ nextLedge.normal * CONFIG.HangWallOffset
 	hangMove = { from = rootPart.Position, to = target, startTime = os.clock(), ledge = nextLedge }
+	playMovementSound("Shimmy")
 	return true
 end
 
@@ -1982,6 +1994,7 @@ local function tryZipline(now, allowGrounded)
 		speed = math.clamp(math.max(entrySpeed, CONFIG.ZiplineMinEntrySpeed), CONFIG.ZiplineMinEntrySpeed, CONFIG.ZiplineSpeed),
 		startPos = rootPart.Position, blend = 0,
 	}
+	playMovementSound("Zipline")
 	humanoid.Jump = false
 	sliding = false
 	jumpBoost = 1
@@ -2222,6 +2235,18 @@ local function update(dt)
 	end
 
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
+	if isGrounded() and moving and not sliding then
+		local flatSpeed = Vector3.new(rootPart.AssemblyLinearVelocity.X, 0, rootPart.AssemblyLinearVelocity.Z).Magnitude
+		local cadence = math.clamp(0.48 - flatSpeed * 0.006, 0.24, 0.44)
+		footstepTimer -= dt
+		if footstepTimer <= 0 then
+			footstepIndex += 1
+			playMovementSound("Footstep", (footstepIndex % 2 == 0) and 0.96 or 1.04)
+			footstepTimer = cadence
+		end
+	else
+		footstepTimer = 0
+	end
 
 	-- Hold Space while running at a low obstacle to vault it; airborne, catch ledges and ziplines
 	if isGrounded() then
@@ -2374,6 +2399,8 @@ local function onCharacterAdded(character)
 	springboardQueued = false
 	spaceHeld = false
 	spaceActionConsumed = false
+	footstepTimer = 0
+	footstepIndex = 0
 	createMovementSounds(rootPart)
 	refreshPoseMotors(character)
 
@@ -2702,10 +2729,23 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
 
 local player = Players.LocalPlayer
 
 local Abilities = {}
+
+local function playVoidCue(name, soundId, volume, speed)
+	local sound = Instance.new("Sound")
+	sound.Name = "FREEFALL_VOID_" .. name
+	sound.SoundId = soundId
+	sound.Volume = volume
+	sound.PlaybackSpeed = speed
+	sound.Parent = SoundService
+	sound:Play()
+	Debris:AddItem(sound, 3)
+end
 
 local CONFIG = {
 	Unlocked = { Blink = true, Pull = true, TimeShift = true, Awareness = true },
@@ -3114,6 +3154,7 @@ local function performBlink(destination, now)
 	ctx.applyMomentum(flatLook * carry + Vector3.new(0, vertical, 0))
 	ctx.fovKick(14)
 	screenFlash(0.45)
+	playVoidCue("Blink", "rbxasset://sounds/action_jump.mp3", 0.32, 1.65)
 end
 
 local function beginBlinkAim(now)
@@ -3209,6 +3250,7 @@ local function tryPull(now)
 	end
 	if ctx.pullTo(target.destination, target.ledge, CONFIG.PullSpeed) then
 		ctx.fovKick(10)
+		playVoidCue("Pull", "rbxasset://sounds/action_footsteps_plastic.mp3", 0.28, 0.58)
 	end
 end
 
@@ -3227,6 +3269,7 @@ local function tryTimeShift(now)
 		remote:FireServer(CONFIG.TimeShiftScale, CONFIG.TimeShiftDuration)
 	end
 	ctx.fovKick(-6)
+	playVoidCue("TimeShift", "rbxasset://sounds/action_jump.mp3", 0.3, 0.52)
 end
 
 -- Awareness ------------------------------------------------------------------
@@ -3289,8 +3332,10 @@ local function setAwareness(on)
 	awarenessOn = on
 	if on then
 		awarenessTimer = 0
+		playVoidCue("AwarenessOn", "rbxasset://sounds/action_jump.mp3", 0.18, 2.0)
 	else
 		clearHighlights()
+		playVoidCue("AwarenessOff", "rbxasset://sounds/action_footsteps_plastic.mp3", 0.14, 0.7)
 	end
 end
 
@@ -3448,6 +3493,7 @@ function Abilities.update(dt, now)
 end
 
 return Abilities
+
 ]=====])
 
 print("FREEFALL ready: Prototype 0.6 rooftop course, movement controller and first-person viewmodel built. Spawn on the Rooftop Run start platform and press Play.")
