@@ -1,14 +1,25 @@
-# FREEFALL — Prototype 0.5
+# FREEFALL — Prototype 0.6
 
 This folder contains the source and one-click Roblox Studio installer for the current movement/world prototype.
 
 ## Source layout
 
-- `setup/FreefallSetup.commandbar.lua` — standalone installer for the training course, city test district, Prototype 0.4 rooftop route, Prototype 0.5 visual pass and scripts.
+- `setup/FreefallSetup.commandbar.lua` — standalone installer for the training course, city test district, Prototype 0.4 rooftop route, Prototype 0.6 visual pass and scripts.
 - `client/MovementController.client.lua` — first-person movement, momentum, procedural movement feedback and camera effects (LocalScript).
+- `client/FirstPersonViewmodel.client.lua` — camera-attached first-person arms with procedural idle, run, sprint, airborne and landing motion (LocalScript).
 - `client/Abilities.lua` — BLINK, PULL, TIME SHIFT, AWARENESS, energy and HUD (ModuleScript; parented under MovementController).
 - `server/FallReset.server.lua` — fall reset and rooftop-course checkpoints (Script).
 - `server/WorldAnimator.server.lua` — moving hazards/platforms and Time Shift handler (Script).
+
+
+## Prototype 0.6 — First-person animation foundation
+
+- The installer creates `StarterPlayer/StarterPlayerScripts/FirstPersonViewmodel` as a separate LocalScript.
+- The viewmodel uses camera-local, client-only arm geometry: clean light sleeves with red gloves/cuffs, matching the athletic parkour direction.
+- Procedural motion currently covers idle sway, running/sprinting arm swing, airborne arm lift and landing response. This is a first animation pass, not a final skinned/rigged hand model.
+- The viewmodel is local to the player's camera and does not replicate to other players.
+- VOID casting gestures, vault/slide-specific poses, custom mesh hands and authored animation assets are follow-up work.
+- Studio testing is required for arm placement, camera clipping, R6/R15 compatibility, respawn handling and performance.
 
 ## Installation (Roblox Studio)
 
