@@ -315,3 +315,11 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Airborne momentum and wall-running remain uncapped.
 - Jumping again before the one-second ground timer expires resets the timer and preserves momentum for quick jump chains.
 - Extracted controller and installer copy synchronized. **Studio testing required; not runtime-verified.**
+
+
+## 2026-12-06 — Air acceleration tuning
+
+- Added `AirAcceleration = 3`, compared with normal ground `Acceleration = 9`.
+- The lower rate affects speed gained while airborne, not carried momentum; airborne and wall-running movement remain uncapped.
+- The 34 studs/s cap activates only after one uninterrupted second on ordinary ground; jumping earlier resets the grounded timer.
+- Studio testing is required to tune the feel in live play.
