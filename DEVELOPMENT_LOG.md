@@ -1,3 +1,16 @@
+## 2026-12-06 — Delayed ground momentum cap
+
+**Change**
+- Added a 1.0-second continuous-ground-contact timer before horizontal momentum is capped at 34 studs/s.
+- Airborne movement and wall-runs remain uncapped; leaving the ground resets the timer.
+- Quick jump chains that leave the ground before the timer expires retain their momentum.
+- Synchronized the extracted controller and Command Bar installer copy.
+
+**Testing**
+- Source-level checks and installer/controller synchronization only. Roblox Studio runtime testing is still required, especially for landing, holding the floor for over one second, immediate re-jumps, wall-runs and airborne momentum.
+
+---
+
 # FREEFALL — Development Log
 
 Chronological record of meaningful project changes. New entries go at the top.
