@@ -2,6 +2,19 @@
 
 This roadmap is deliberately staged for a solo beginner developer. Complete and test each stage before expanding scope.
 
+## Prototype version milestones
+
+This version track is separate from the numbered production stages below.
+
+| Version | Scope | Status |
+|---|---|---|
+| Prototype 0.2 | Core movement and momentum foundation | **Complete** — developer-confirmed |
+| Prototype 0.3 | Procedural movement poses, camera feedback and movement sound cues | Implemented in source; Studio validation pending |
+| Prototype 0.4 | Connected Rooftop Run traversal course and checkpoint | Implemented in installer/source; Studio validation pending |
+| Prototype 0.5 | Skyline, rooftop/industrial dressing and lighting pass | Implemented in installer; Studio validation pending |
+
+**Current target:** run the Prototype 0.5 installer in a backup/test place, complete the Studio checklist, then tune any movement, collision, audio or visual issues found. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
+
 ## Stage 0 — Project foundations
 
 - [ ] Keep project canon, decisions and progress documented in GitHub.
