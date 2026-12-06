@@ -1,28 +1,24 @@
 # FREEFALL — Current Status
 
 Last updated: 2026-12-06  
-Status: Prototype 0.6 first-person viewmodel foundation committed; Roblox Studio validation pending  
+Status: Prototype 0.6 visual-quality reset committed; Roblox Studio validation pending  
 Developer: Solo
 
 This file is the quick hand-off reference for any contributor. The latest GitHub version takes priority over chat history.
 
 ## Current milestone — Prototype 0.6
 
-- **Prototype 0.2:** complete, as confirmed by the developer.
-- **Prototype 0.3:** procedural movement poses, camera feedback and jump/slide/vault/landing sound cues implemented.
-- **Prototype 0.4:** Rooftop Run course, traversal challenges, moving platform, zipline, checkpoint and finish arch implemented.
-- **Prototype 0.5:** skyline/rooftop/industrial environment dressing and lighting pass implemented.
-- Catalyst-style springboard launch surfaces and A/D ledge shimmy controls are implemented in the movement controller.
-- Ordinary ground contact now immediately clamps horizontal speed to 30 studs/s. Sliding remains exempt and preserves its incoming momentum.
-- Moving-platform carry is implemented client-side for tagged sliding `Mover` platforms.
-- The Rooftop Run installer now adds a marked `SpringboardPanel` between the slide and machinery roofs.
-- **Prototype 0.6:** added a separate first-person viewmodel LocalScript with procedural idle, run, sprint, airborne and landing arm motion.
-- **Prototype 0.6 audio pass:** added speed-responsive footsteps and event cues for jump, land, slide, vault, ledge grab, shimmy, wall-run, zipline, springboard and core VOID abilities. Current sounds are temporary built-in Roblox placeholders.
-- The viewmodel uses a clean light-sleeve/red-glove visual style; it is local-only and camera-attached.
-- The in-game version label now reads **Prototype 0.6**.
-- **Runtime status:** these changes are committed but have not yet been tested in Roblox Studio. Installer, physics, sound playback, checkpoint respawn, avatar pose compatibility and performance all need developer verification.
+- **Prototype 0.2:** core movement and momentum foundation complete, as confirmed by the developer.
+- **Prototype 0.4:** Rooftop Run course, traversal challenges, moving platform, zipline, checkpoint and finish arch implemented in source/installer.
+- **Prototype 0.5:** skyline, rooftop/industrial environment dressing and an initial lighting pass implemented in source/installer.
+- **Prototype 0.6:** traversal systems remain in place; the procedural first-person viewmodel, procedural movement posing, camera bob/roll and prototype placeholder movement/VOID sound cues have been removed.
+- The installer removes an older FirstPersonViewmodel LocalScript if it exists from a previous install. The movement controller removes an older generated FREEFALLMovementAudio folder when the character loads.
+- No replacement animation or sound assets have been created. Existing Roblox default character sounds, if enabled separately, are not custom FREEFALL audio.
+- **Visual direction:** stylised realism with believable PBR materials, intentional lighting, detailed modular architecture, environmental storytelling, atmospheric depth and disciplined optimisation.
+- **Visual production plan:** see VISUAL_QUALITY_GUIDE.md in the repository root. It defines the art direction, Roblox-specific rendering workflow, quality standards and production order.
+- **Runtime status:** code cleanup and documentation are committed; the cleaned installer and movement controller still require a Roblox Studio test.
 
-Immediate priority: run the updated Command Bar installer in a separate test place. Test first-person arm placement, idle/run/sprint/air/landing motion, camera clipping and respawn, then re-test springboarding, ledge shimmy, slide momentum and moving-platform carry. Complete the checklist in `src/prototype/README.md` and report Output errors or visual problems.
+Immediate priority: run the updated installer in a separate test place or backup. Confirm movement and traversal still work, no generated viewmodel appears, and no FREEFALLMovementAudio folder is created. Then begin a small visual vertical slice rather than expanding the whole city.
 
 ## 1. Project identity
 
