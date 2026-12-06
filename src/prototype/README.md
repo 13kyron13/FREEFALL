@@ -156,3 +156,14 @@ Please test in this order and report **Pass / Fail / Notes**:
 - Hold Space through the vault to springboard, or release Space and press it again while the vault is still in progress to queue the springboard.
 - Springboard cooldown is 0.25 seconds. Launch strength is increased to 72 studs/s upward, with 100% horizontal momentum retention and a 40 studs/s minimum horizontal launch speed.
 - These changes require Roblox Studio playtesting.
+
+
+## Prototype 0.6 — Audio direction and first SFX pass
+
+**Audio identity:** athletic, close-up parkour movement; spacious, restrained environment ambience; unnatural, low-pitched VOID cues; minimal UI feedback.
+
+**Implemented prototype cues:** speed-responsive footsteps, jump, landing, slide, vault, ledge grab, shimmy, wall-run start, zipline entry, springboard launch, and basic Blink/Pull/Time Shift/Awareness cues.
+
+**Asset note:** this first pass reuses built-in Roblox sound assets as temporary placeholders. It establishes event timing and rough levels, not the final bespoke sound library. Replace these with original or properly licensed sounds after playtesting.
+
+**Planned sound library:** movement impacts and cloth, slide friction, wall-run scrapes, zipline cable whine, springboard air burst; rooftop wind, distant traffic and HVAC ambience; VOID charge-up, displacement snap, magnetic pull swell, time-dilation layer and awareness pulse; restrained UI ticks and confirmations.
