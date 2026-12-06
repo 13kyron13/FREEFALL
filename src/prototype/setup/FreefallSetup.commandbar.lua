@@ -773,23 +773,24 @@ end
 
 local CONFIG = {
 	WalkSpeed = 14,
-	SprintSpeed = 26, -- top speed
-	Acceleration = 9, -- studs/s^2 at the start of a sprint: speed builds toward SprintSpeed instead of snapping to it
-	AccelerationFalloff = 0.5, -- 0 = constant acceleration; 0.5 = half as fast by the time you reach top speed
-	Deceleration = 120, -- studs/s^2 while slowing down
+	SprintSpeed = 34, -- increased top speed; acceleration rate remains unchanged
+	Acceleration = 9, -- preserve the existing acceleration curve
+	AccelerationFalloff = 0.5,
+	Deceleration = 34, -- gentler ground slowdown so speed does not disappear immediately
+	AirDeceleration = 2.5, -- preserve most horizontal momentum while airborne
 	JumpSpeedBoost = 1.8, -- horizontal speed multiplier for jumps taken at speed (keeps distance with a shorter hang time)
 	FallGravityMultiplier = 2.0, -- extra gravity while falling; the main fix for a floaty jump
 
-	SlideStartSpeed = 36,
-	SlideEndSpeed = 20,
-	SlideDuration = 0.85,
-	SlideMinSpeed = 19, -- must be moving at least this fast to start a slide
+	SlideStartSpeed = 42,
+	SlideEndSpeed = 24,
+	SlideDuration = 0.95,
+	SlideMinSpeed = 21, -- must be moving at least this fast to start a slide
 	SlideCooldown = 0.4,
 	SlideCameraDrop = 1.6, -- studs the camera dips during a slide
 
 	WallCheckDistance = 3.5, -- how far from your centre a wall can be and still count (studs)
 	WallRunMinSpeed = 18, -- horizontal speed needed to start a wall-run
-	WallRunMaxSpeed = 30, -- wall-run speed is clamped between SprintSpeed and this
+	WallRunMaxSpeed = 40, -- wall-run speed is clamped between SprintSpeed and this
 	WallRunDuration = 1.6, -- seconds before you slip off
 	WallRunSinkSpeed = -5, -- downward speed you settle into while running (studs/s)
 	WallRunStick = 6, -- small push into the wall so you stay attached
@@ -824,9 +825,9 @@ local CONFIG = {
 	ClimbDuration = 0.5,
 	ClimbExitSpeed = 8, -- forward speed when you finish climbing or mantling
 
-	ZiplineGrabRadius = 4.5, -- how close the cable must pass to your raised hands to catch it
+	ZiplineGrabRadius = 8, -- generous catch radius, checked from both the player and raised hands
 	ZiplineHang = 3.2, -- how far below the cable your centre hangs
-	ZiplineSpeed = 42, -- top speed along the cable
+	ZiplineSpeed = 52, -- faster traversal to match the increased sprint speed
 	ZiplineAcceleration = 22,
 	ZiplineMinEntrySpeed = 14,
 	ZiplineJumpUp = 36, -- upward speed when you jump off
@@ -1449,7 +1450,11 @@ end
 
 local function closestOnSegment(point, a, b)
 	local ab = b - a
-	local t = math.clamp((point - a):Dot(ab) / ab:Dot(ab), 0, 1)
+	local lengthSquared = ab:Dot(ab)
+	if lengthSquared < 1e-6 then
+		return a
+	end
+	local t = math.clamp((point - a):Dot(ab) / lengthSquared, 0, 1)
 	return a + ab * t
 end
 
@@ -1469,13 +1474,22 @@ local function tryZipline(now, allowGrounded)
 		return false
 	end
 
-	local hands = rootPart.Position + Vector3.new(0, CONFIG.ZiplineHang, 0)
+	local body = rootPart.Position
+	local hands = body + Vector3.new(0, CONFIG.ZiplineHang, 0)
 	local bestLine = nil
 	local bestPoint = nil
 	local bestDistance = CONFIG.ZiplineGrabRadius
 	for _, line in ipairs(ziplines) do
-		local point = closestOnSegment(hands, line.a, line.b)
-		local distance = (point - hands).Magnitude
+		-- Check both the character centre and raised-hand position. This is more forgiving
+		-- when approaching a sloped cable or catching it during a jump.
+		local bodyPoint = closestOnSegment(body, line.a, line.b)
+		local handPoint = closestOnSegment(hands, line.a, line.b)
+		local bodyDistance = (bodyPoint - body).Magnitude
+		local handDistance = (handPoint - hands).Magnitude
+		local point, distance = bodyPoint, bodyDistance
+		if handDistance < bodyDistance then
+			point, distance = handPoint, handDistance
+		end
 		if distance < bestDistance then
 			bestDistance = distance
 			bestLine = line
@@ -1748,7 +1762,16 @@ local function update(dt)
 			local acceleration = CONFIG.Acceleration * (1 - CONFIG.AccelerationFalloff * progress)
 			currentSpeed = math.min(targetSpeed, currentSpeed + acceleration * dt)
 		else
-			currentSpeed = math.max(targetSpeed, currentSpeed - CONFIG.Deceleration * dt)
+			local braking = isGrounded() and CONFIG.Deceleration or CONFIG.AirDeceleration
+			currentSpeed = math.max(targetSpeed, currentSpeed - braking * dt)
+		end
+
+		-- With no directional input in the air, retain horizontal velocity instead of
+		-- letting the default character controller kill the run's momentum immediately.
+		if not isGrounded() and not moving then
+			local v = rootPart.AssemblyLinearVelocity
+			local retained = math.exp(-CONFIG.AirDeceleration * dt)
+			rootPart.AssemblyLinearVelocity = Vector3.new(v.X * retained, v.Y, v.Z * retained)
 		end
 
 		if isGrounded() then
@@ -1884,6 +1907,7 @@ RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Val
 		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, cameraRoll)
 	end
 end)
+
 ]=====])
 
 installScript("ModuleScript", "Abilities", movement, [=====[
