@@ -5,7 +5,7 @@
 -- Controls
 --   WASD         move
 --   SHIFT        sprint (speed builds up to SprintSpeed)
---   SPACE        tap to vault; hold while running at a vaultable obstacle to springboard.
+--   SPACE        vault; keep holding through the vault to springboard.
 --   A / D        shimmy left / right while hanging from a ledge.
 --   C            slide (or let go of a ledge / zipline)
 --   Q (hold)     Blink: aim, release to teleport
@@ -717,34 +717,24 @@ local function tryVault()
 		currentSpeed = speed
 		jumpBoost = 1
 		vaultCooldownUntil = os.clock() + CONFIG.VaultCooldown
+
+		-- Space held through the complete vault converts the landing into a springboard.
+		-- Releasing Space at any point during the vault keeps it as a normal vault.
+		if spaceHeld and rootPart and humanoid and humanoid.Health > 0
+			and os.clock() - lastSpringboardAt >= 0.8 then
+			local velocity = rootPart.AssemblyLinearVelocity
+			local flat = Vector3.new(velocity.X, 0, velocity.Z)
+			if flat.Magnitude >= CONFIG.SpringboardMinSpeed then
+				local launch = flat.Unit * math.max(flat.Magnitude * CONFIG.SpringboardMomentumRetention, CONFIG.SpringboardMinLaunchSpeed)
+				lastSpringboardAt = os.clock()
+				humanoid.Jump = false
+				rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
+				currentSpeed = launch.Magnitude
+				jumpBoost = 1
+				playMovementSound("Jump")
+			end
+		end
 	end)
-	return true
-end
-
-local function trySpringboard()
-	if not spaceHeld or spaceActionConsumed or scripted or hanging or zipline or sliding or wallRunning then return false end
-	if not humanoid or not rootPart or humanoid.Health <= 0 or not isGrounded() then return false end
-	if os.clock() - lastSpringboardAt < 0.8 then return false end
-	local move = humanoid.MoveDirection
-	if move.Magnitude < 0.1 then return false end
-	local dir = Vector3.new(move.X, 0, move.Z).Unit
-	if not isFacing(dir) then return false end
-	local velocity = rootPart.AssemblyLinearVelocity
-	local flat = Vector3.new(velocity.X, 0, velocity.Z)
-	if flat.Magnitude < CONFIG.SpringboardMinSpeed then return false end
-	local plan = findVault(dir)
-	if not plan or plan.kind ~= "vault" then return false end
-
-	-- Holding Space as the player reaches a vaultable obstacle converts the vault
-	-- into a Catalyst-style springboard. No obstacle tagging or special panel is needed.
-	local launch = flat.Unit * math.max(flat.Magnitude * CONFIG.SpringboardMomentumRetention, CONFIG.SpringboardMinLaunchSpeed)
-	spaceActionConsumed = true
-	lastSpringboardAt = os.clock()
-	humanoid.Jump = false
-	rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
-	currentSpeed = launch.Magnitude
-	jumpBoost = 1
-	playMovementSound("Jump")
 	return true
 end
 
@@ -1484,6 +1474,11 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 			spacePressedAt = os.clock()
 			spaceActionConsumed = false
 			if humanoid then humanoid.Jump = false end
+			-- Start the vault on key-down, not key-up. Holding Space through
+			-- the vault is then detected by its completion callback.
+			if tryVault() then
+				spaceActionConsumed = true
+			end
 		end
 	end
 end)
@@ -1493,23 +1488,14 @@ UserInputService.InputEnded:Connect(function(input)
 		sprintHeld = false
 	elseif input.KeyCode == Enum.KeyCode.Space then
 		local wasHeld = spaceHeld
-		local pressDuration = os.clock() - spacePressedAt
 		spaceHeld = false
 		if wasHeld and not spaceActionConsumed then
-			if pressDuration <= 0.2 then
-				if not tryVault() then
-					if not tryWallJump() and humanoid then humanoid.Jump = true end
-				end
-			elseif humanoid then
-				-- A hold that did not meet a vaultable obstacle remains a normal jump.
-				humanoid.Jump = true
-			end
+			if not tryWallJump() and humanoid then humanoid.Jump = true end
 		end
 		spaceActionConsumed = false
 	end
 end)
 
-RunService.Heartbeat:Connect(trySpringboard)
 RunService.Heartbeat:Connect(update)
 
 -- Camera lean while wall-running (applied right after Roblox's own camera update)
