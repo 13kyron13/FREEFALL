@@ -371,3 +371,11 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Added local frame-delta carry for players standing on tagged sliding `Mover` platforms.
 - Synchronized the standalone controller with the embedded installer copy.
 - Static source checks only; Roblox Studio runtime verification is still required.
+
+
+### 2026-12-06 — Space input traversal update
+
+- Tap Space to vault/mantle; hold Space while running into any geometry recognised by the vault detector to springboard.
+- Springboard no longer depends on a special tag, attribute or dedicated panel.
+- A held press that reaches no vaultable object falls back to a normal jump when released.
+- Studio runtime testing required; not yet verified.
