@@ -307,3 +307,11 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Zipline exit speed now seeds the movement speed state.
 - Version label moved to the top-right; text remains small and 50% transparent.
 - **New changes require Roblox Studio testing.**
+
+
+### 2026-12-06 — Delayed ground momentum cap
+
+- Horizontal momentum is capped at **34 studs/s** only after **1.0 uninterrupted second on ordinary ground**.
+- Airborne momentum and wall-running remain uncapped.
+- Jumping again before the one-second ground timer expires resets the timer and preserves momentum for quick jump chains.
+- Extracted controller and installer copy synchronized. **Studio testing required; not runtime-verified.**
