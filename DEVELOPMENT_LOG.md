@@ -1,3 +1,20 @@
+## 2026-12-06 — Prototype 0.6 movement and VOID audio foundation
+
+**Change**
+- Added speed-responsive footsteps with alternating pitch and cadence that tightens as movement speed increases.
+- Added movement cues for ledge grab, shimmy, wall-run, zipline and springboard, retaining jump, land, slide and vault cues.
+- Added initial VOID cues for Blink, Pull, Time Shift and Awareness activation/deactivation.
+- Updated the installer-embedded MovementController and Abilities module to match standalone source.
+- Documented the intended audio identity and future bespoke sound library.
+
+**Audio asset note**
+- Current cues reuse built-in Roblox sound assets as temporary placeholders. Timing, perceived loudness, overlap and spatial feel need Studio testing; bespoke/licensed audio assets are a later pass.
+
+**Testing**
+- Static source and installer synchronisation checks only. Runtime playback requires Roblox Studio testing.
+
+---
+
 ## 2026-12-06 — Prototype 0.6 first-person viewmodel foundation
 
 **Change**
