@@ -173,3 +173,20 @@ Chronological record of meaningful project changes. New entries go at the top.
 - W or Space climbs from a ledge. C still drops from the ledge.
 - Updated the standalone movement controller and embedded installer copy together.
 - Static source/installer synchronization checked. Roblox Studio runtime testing is still required.
+
+
+## 2026-12-06 — Springboard, shimmy, immediate ground cap and moving-platform carry
+
+**Movement**
+- Kept the Catalyst-inspired springboard contact launch and added a visible, tagged springboard panel to the Rooftop Run gap after the slide section.
+- Added/confirmed A/D ledge shimmy input. W/Space climbs and C drops; the existing connected-ledge and height checks prevent shimmying across unsupported gaps.
+- Removed the one-second ground-cap delay. On ordinary ground contact, horizontal velocity and `currentSpeed` are immediately clamped to 30 studs/s.
+- Sliding remains exempt from the ground cap, preserving its actual entry momentum. Airborne and wall-running momentum remain uncapped.
+- Added client-side CFrame-delta carry while standing on tagged sliding `Mover` platforms.
+
+**Integration**
+- Updated `MovementController.client.lua` and synchronized the embedded copy in `FreefallSetup.commandbar.lua`.
+- Added the marked `SpringboardPanel` to the rooftop course installer.
+
+**Testing**
+- Static source and installer synchronization only. The new springboard panel, shimmy traversal, immediate landing clamp, slide exemption and moving-platform carry require Roblox Studio playtesting.
