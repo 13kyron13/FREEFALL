@@ -215,14 +215,6 @@ local lastZiplineCount = -1
 local fovKick = 0
 local cameraRoll = 0
 local targetRoll = 0
-local cameraBobTime = 0
-local landingKick = 0
-local landingKickAt = 0
-local lastAirVelocityY = 0
-local movementSounds = {}
-local footstepTimer = 0
-local footstepIndex = 0
-local poseMotors = {}
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -236,99 +228,6 @@ end
 
 local function ease(a)
 	return a * a * (3 - 2 * a)
-end
-
--- Short, built-in Roblox effects avoid requiring uploaded audio assets for the prototype.
-local function refreshPoseMotors(character)
-	table.clear(poseMotors)
-	for _, descendant in ipairs(character:GetDescendants()) do
-		if descendant:IsA("Motor6D") then
-			poseMotors[descendant.Name] = descendant
-		end
-	end
-end
-
-local function applyProceduralPose()
-	-- Additive rig posing layers on top of Roblox's standard locomotion animations.
-	-- This gives the local avatar a readable sprint lean, slide tuck and wall-run lean.
-	local rootPitch = 0
-	local waistPitch = 0
-	local waistRoll = 0
-	local hipPitch = 0
-	local shoulderPitch = 0
-	if sliding then
-		rootPitch = math.rad(-16)
-		waistPitch = math.rad(24)
-		hipPitch = math.rad(12)
-	elseif wallRunning then
-		waistRoll = math.rad(wallSide * 13)
-		rootPitch = math.rad(-7)
-	elseif sprintHeld and humanoid and humanoid.MoveDirection.Magnitude > 0.1 then
-		rootPitch = math.rad(-5)
-		waistPitch = math.rad(4)
-		shoulderPitch = math.rad(-5)
-	end
-	local transforms = {
-		RootJoint = CFrame.Angles(rootPitch, 0, 0),
-		Waist = CFrame.Angles(waistPitch, 0, waistRoll),
-		["Left Hip"] = CFrame.Angles(hipPitch, 0, 0),
-		["Right Hip"] = CFrame.Angles(hipPitch, 0, 0),
-		LeftHip = CFrame.Angles(hipPitch, 0, 0),
-		RightHip = CFrame.Angles(hipPitch, 0, 0),
-		LeftShoulder = CFrame.Angles(shoulderPitch, 0, 0),
-		RightShoulder = CFrame.Angles(shoulderPitch, 0, 0),
-		["Left Shoulder"] = CFrame.Angles(shoulderPitch, 0, 0),
-		["Right Shoulder"] = CFrame.Angles(shoulderPitch, 0, 0),
-	}
-	for name, motor in pairs(poseMotors) do
-		local offset = transforms[name]
-		if offset then
-			motor.Transform = motor.Transform * offset
-		end
-	end
-end
-
-local function createMovementSounds(root)
-	for _, child in ipairs(root:GetChildren()) do
-		if child.Name == "FREEFALLMovementAudio" then
-			child:Destroy()
-		end
-	end
-	local folder = Instance.new("Folder")
-	folder.Name = "FREEFALLMovementAudio"
-	folder.Parent = root
-	local definitions = {
-		Jump = { "rbxasset://sounds/action_jump.mp3", 0.32, 1.0 },
-		Land = { "rbxasset://sounds/action_get_up.mp3", 0.22, 0.9 },
-		Slide = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.24, 0.72 },
-		Vault = { "rbxasset://sounds/action_jump.mp3", 0.2, 1.25 },
-		Footstep = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.12, 1.0 },
-		LedgeGrab = { "rbxasset://sounds/action_jump.mp3", 0.16, 0.82 },
-		Shimmy = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.1, 0.72 },
-		WallRun = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.14, 1.12 },
-		Zipline = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.13, 0.62 },
-		Springboard = { "rbxasset://sounds/action_jump.mp3", 0.28, 1.38 },
-	}
-	for name, data in pairs(definitions) do
-		local sound = Instance.new("Sound")
-		sound.Name = name
-		sound.SoundId = data[1]
-		sound.Volume = data[2]
-		sound.PlaybackSpeed = data[3]
-		sound.RollOffMaxDistance = 45
-		sound.Parent = folder
-		movementSounds[name] = sound
-	end
-end
-
-local function playMovementSound(name, playbackSpeed)
-	local sound = movementSounds[name]
-	if sound then
-		sound:Stop()
-		sound.TimePosition = 0
-		if playbackSpeed then sound.PlaybackSpeed = playbackSpeed end
-		sound:Play()
-	end
 end
 
 -- True when the camera is looking toward `direction` (a flat unit vector), within FacingMinDot.
@@ -355,7 +254,6 @@ end
 
 local function startScripted(kind, duration, fov, positionAt, onFinish)
 	if kind == "vault" or kind == "mantle" or kind == "climb" then
-		playMovementSound("Vault")
 	end
 	scripted = {
 		kind = kind,
@@ -407,7 +305,6 @@ local function startSlide()
 	end
 
 	sliding = true
-	playMovementSound("Slide")
 	slideStartTime = os.clock()
 	slideDirection = flat.Unit
 	slideInitialSpeed = flat.Magnitude
@@ -504,7 +401,6 @@ local function tryStartWallRun(moving)
 
 	local normal = Vector3.new(hit.Normal.X, 0, hit.Normal.Z).Unit
 	wallRunning = true
-	playMovementSound("WallRun")
 	wallRunStart = now
 	wallSide = side
 	wallNormal = normal
@@ -743,7 +639,6 @@ local function tryVault()
 				rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
 				currentSpeed = launch.Magnitude
 				jumpBoost = 1
-				playMovementSound("Springboard")
 			end
 		end
 	end)
@@ -818,7 +713,6 @@ local function beginHang(ledge)
 		hanging = true
 		hangData = ledge
 		hangStart = os.clock()
-		playMovementSound("LedgeGrab")
 	end)
 end
 
@@ -857,7 +751,6 @@ local function tryStartShimmy(side)
 	local target = Vector3.new(nextLedge.facePoint.X, nextLedge.topY - CONFIG.HangDrop, nextLedge.facePoint.Z)
 		+ nextLedge.normal * CONFIG.HangWallOffset
 	hangMove = { from = rootPart.Position, to = target, startTime = os.clock(), ledge = nextLedge }
-	playMovementSound("Shimmy")
 	return true
 end
 
@@ -1009,7 +902,6 @@ local function tryZipline(now, allowGrounded)
 		speed = math.clamp(math.max(entrySpeed, CONFIG.ZiplineMinEntrySpeed), CONFIG.ZiplineMinEntrySpeed, CONFIG.ZiplineSpeed),
 		startPos = rootPart.Position, blend = 0,
 	}
-	playMovementSound("Zipline")
 	humanoid.Jump = false
 	sliding = false
 	jumpBoost = 1
@@ -1159,25 +1051,7 @@ local function applyCamera(dt, targetFov, targetCameraY)
 	local goal = targetFov + fovKick
 	camera.FieldOfView = camera.FieldOfView + (goal - camera.FieldOfView) * alpha
 
-	-- Procedural first-person movement animation: rhythmic head-bob, lateral sway,
-	-- slide compression and a short landing response. It is deliberately subtle.
-	local flatSpeed = 0
-	if rootPart then
-		local velocity = rootPart.AssemblyLinearVelocity
-		flatSpeed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-	end
-	local grounded = isGrounded()
-	local bobStrength = grounded and math.clamp(flatSpeed / 24, 0, 1) or 0.12
-	if sliding then
-		bobStrength = 0.3
-	end
-	cameraBobTime = cameraBobTime + dt * (4 + flatSpeed * 0.28)
-	local bobX = math.sin(cameraBobTime * 0.5) * 0.12 * bobStrength
-	local bobY = math.abs(math.cos(cameraBobTime)) * 0.1 * bobStrength
-	local landingAge = os.clock() - landingKickAt
-	local landingOffset = -landingKick * math.exp(-landingAge * 9) * 0.28
-	local desiredOffset = Vector3.new(bobX, targetCameraY + bobY + landingOffset, 0)
-	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(desiredOffset, alpha)
+	humanoid.CameraOffset = humanoid.CameraOffset:Lerp(Vector3.new(0, targetCameraY, 0), alpha)
 end
 
 -- Moving platform carry -----------------------------------------------------
@@ -1221,9 +1095,6 @@ local function update(dt)
 	end
 
 	local now = os.clock()
-	if not isGrounded() then
-		lastAirVelocityY = math.min(lastAirVelocityY, rootPart.AssemblyLinearVelocity.Y)
-	end
 	callAbilities("update", dt, now)
 	if not scripted and not hanging and not zipline then
 		updateMovingPlatformCarry()
@@ -1250,18 +1121,6 @@ local function update(dt)
 	end
 
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
-	if isGrounded() and moving and not sliding then
-		local flatSpeed = Vector3.new(rootPart.AssemblyLinearVelocity.X, 0, rootPart.AssemblyLinearVelocity.Z).Magnitude
-		local cadence = math.clamp(0.48 - flatSpeed * 0.006, 0.24, 0.44)
-		footstepTimer -= dt
-		if footstepTimer <= 0 then
-			footstepIndex += 1
-			playMovementSound("Footstep", (footstepIndex % 2 == 0) and 0.96 or 1.04)
-			footstepTimer = cadence
-		end
-	else
-		footstepTimer = 0
-	end
 
 	-- Hold Space while running at a low obstacle to vault it; airborne, catch ledges and ziplines
 	if isGrounded() then
@@ -1388,6 +1247,8 @@ end
 -- Setup and input ----------------------------------------------------------
 
 local function onCharacterAdded(character)
+	local oldAudio = character:FindFirstChild("FREEFALLMovementAudio")
+	if oldAudio then oldAudio:Destroy() end
 	humanoid = character:WaitForChild("Humanoid")
 	rootPart = character:WaitForChild("HumanoidRootPart")
 	rayParams.FilterDescendantsInstances = { character }
@@ -1406,18 +1267,11 @@ local function onCharacterAdded(character)
 	ledgeCooldownUntil = 0
 	fovKick = 0
 	targetRoll = 0
-	cameraBobTime = 0
-	landingKick = 0
-	lastAirVelocityY = 0
 	hangMove = nil
 	lastSpringboardAt = -10
 	springboardQueued = false
 	spaceHeld = false
 	spaceActionConsumed = false
-	footstepTimer = 0
-	footstepIndex = 0
-	createMovementSounds(rootPart)
-	refreshPoseMotors(character)
 
 	currentSpeed = CONFIG.WalkSpeed
 	jumpBoost = 1
@@ -1428,20 +1282,11 @@ local function onCharacterAdded(character)
 
 	humanoid.StateChanged:Connect(function(_, newState)
 		if newState == Enum.HumanoidStateType.Landed then
-			local impact = math.clamp(-lastAirVelocityY / 70, 0, 1)
-			if impact > 0.2 then
-				landingKick = math.max(landingKick, impact)
-				landingKickAt = os.clock()
-				playMovementSound("Land")
-			end
-			lastAirVelocityY = 0
 			return
 		end
 		if newState ~= Enum.HumanoidStateType.Jumping or not rootPart then
 			return
 		end
-		playMovementSound("Jump")
-		lastAirVelocityY = 0
 		if scripted or hanging or zipline then
 			return
 		end
@@ -1537,19 +1382,4 @@ end)
 RunService.Heartbeat:Connect(update)
 
 -- Camera lean while wall-running (applied right after Roblox's own camera update)
-RunService.PreSimulation:Connect(applyProceduralPose)
 
-RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	local alpha = 1 - math.exp(-CONFIG.TiltSmoothing * dt)
-	cameraRoll = cameraRoll + (targetRoll - cameraRoll) * alpha
-	local strafe = 0
-	if humanoid then
-		strafe = humanoid.MoveDirection:Dot(workspace.CurrentCamera.CFrame.RightVector)
-	end
-	local movementRoll = -strafe * math.rad(1.2)
-	local totalRoll = cameraRoll + movementRoll
-	if math.abs(totalRoll) > 0.0005 then
-		local currentCamera = workspace.CurrentCamera
-		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, totalRoll)
-	end
-end)
