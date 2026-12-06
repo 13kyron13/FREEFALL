@@ -1,6 +1,6 @@
 # FREEFALL — Visual Quality & Art Direction Guide
 
-**Purpose:** Define a realistic / stylised-realism visual target achievable inside Roblox Studio, and establish the production pipeline before we build more of the city.
+**Purpose:** Define a realistic / naturalistic visual target achievable inside Roblox Studio, and establish the production pipeline before we build more of the city.
 
 **Creative target:** A premium, cinematic first-person parkour game. The world should feel physically believable at a glance, but remain deliberately art-directed. FREEFALL's visual identity should combine the clean, graphic readability of a high-speed rooftop city with the stranger, more oppressive visual language of the VOID.
 
@@ -10,23 +10,24 @@ This is a quality target, not a promise that Roblox can reproduce every feature 
 
 ## 1. The visual direction
 
-### Stylised realism, not raw photorealism
+### Realistic / naturalistic presentation
 
-Use realistic proportions, convincing surface response and natural lighting, then stylise the palette, shapes, contrast and composition.
+The developer has confirmed realistic visuals as the target. Use believable building scale, physically plausible materials, natural lighting, convincing wear, grounded shadows and environmental depth. Art direction still controls composition, readability and palette, but do not turn the overall presentation into stylised realism.
 
-- **Realistic foundation:** believable building scale, physically plausible materials, consistent light direction, grounded shadows, convincing wear and environmental depth.
-- **Stylised control:** a limited colour palette, strong silhouettes, carefully placed accent colours, readable traversal routes and intentional framing.
-- **Avoid:** default-looking block assemblies, random neon everywhere, over-saturated colour grading, excessive bloom, noisy textures and props placed only to fill space.
+- **Realistic foundation:** plausible architecture, material response, light behaviour, scale, wear and atmospheric depth.
+- **Controlled art direction:** strong composition, readable traversal, consistent district identities and restrained accents.
+- **Avoid:** default-looking block assemblies, random neon, exaggerated colour grading, excessive bloom, noisy textures and props placed only to fill space.
 
 ### FREEFALL visual identity
 
-- **Movement spaces:** bright, clean, high-contrast architecture; clear edges and readable routes; white concrete, pale stone, glass and restrained red route accents.
-- **Old City:** aged concrete, warm stone, faded paint, repaired surfaces, cables, pipes, shutters and lived-in details.
-- **Industrial Quarter:** dark steel, oxidised metal, stained concrete, utility lighting, steam and controlled pools of shadow.
-- **Central Authority / Directorate spaces:** precise geometry, clean surfaces, disciplined repetition, cool neutral lighting and minimal clutter.
-- **VOID effects:** visually distinct from the physical world. Use restrained impossible geometry, controlled distortion, unusual light behaviour and a small consistent colour language. Effects should be legible, not just bright.
+- **The Heights:** realistic near-future high-rise glass/metal architecture, rooftop gardens, skybridges and elevated infrastructure.
+- **Central Authority:** monumental, precise and highly maintained government architecture.
+- **Old City:** weathered historic/residential buildings, dense streets, repairs, cables, pipes and industrial hints.
+- **Industrial Quarter:** factories, steel, concrete, freight, machinery and research infrastructure.
+- **Outer Districts:** grounded contemporary residential streets, apartments, shops, markets and green spaces.
+- **VOID effects:** distinct scientific technology with controlled spatial/temporal distortion and consistent visual language.
 
-Create a one-page style sheet with palette swatches, material examples, reference screenshots, shape language and lighting examples before producing a large asset library.
+Create a one-page style sheet for each district with material examples, reference screenshots, architectural rules, lighting examples and traversal silhouettes before producing a large asset library. For the complete five-district plan, see docs/world/CITY_AND_DISTRICT_DESIGN_BIBLE.md.
 
 ## 2. Lighting — the biggest visual multiplier
 
@@ -211,6 +212,13 @@ Our quality bar is not “maximum effects enabled”. It is:
 A small, polished, carefully art-directed district will look more premium than a huge city made from repetitive assets. We will use that principle throughout production.
 
 ---
+
+## Expanded production blueprint
+
+The complete AAA quality vision, discipline-by-discipline implementation concepts, production phases, tools, websites and asset sources are documented in:
+- docs/production/AAA_QUALITY_VISION_AND_IMPLEMENTATION.md
+- docs/world/CITY_AND_DISTRICT_DESIGN_BIBLE.md
+- docs/production/TOOLS_ASSETS_AND_REFERENCE_LIBRARY.md
 
 ## Official Roblox Creator documentation
 
