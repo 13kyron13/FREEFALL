@@ -5,21 +5,17 @@ This folder contains the source and one-click Roblox Studio installer for the cu
 ## Source layout
 
 - `setup/FreefallSetup.commandbar.lua` — standalone installer for the training course, city test district, Prototype 0.4 rooftop route, Prototype 0.6 visual pass and scripts.
-- `client/MovementController.client.lua` — first-person movement, momentum, procedural movement feedback and camera effects (LocalScript).
-- `client/FirstPersonViewmodel.client.lua` — camera-attached first-person arms with procedural idle, run, sprint, airborne and landing motion (LocalScript).
+- `client/MovementController.client.lua` — first-person movement, momentum, traversal and camera FOV handling (LocalScript).
 - `client/Abilities.lua` — BLINK, PULL, TIME SHIFT, AWARENESS, energy and HUD (ModuleScript; parented under MovementController).
 - `server/FallReset.server.lua` — fall reset and rooftop-course checkpoints (Script).
 - `server/WorldAnimator.server.lua` — moving hazards/platforms and Time Shift handler (Script).
 
 
-## Prototype 0.6 — First-person animation foundation
+## Visual quality direction
 
-- The installer creates `StarterPlayer/StarterPlayerScripts/FirstPersonViewmodel` as a separate LocalScript.
-- The viewmodel uses camera-local, client-only arm geometry: clean light sleeves with red gloves/cuffs, matching the athletic parkour direction.
-- Procedural motion currently covers idle sway, running/sprinting arm swing, airborne arm lift and landing response. This is a first animation pass, not a final skinned/rigged hand model.
-- The viewmodel is local to the player's camera and does not replicate to other players.
-- VOID casting gestures, vault/slide-specific poses, custom mesh hands and authored animation assets are follow-up work.
-- Studio testing is required for arm placement, camera clipping, R6/R15 compatibility, respawn handling and performance.
+The target is stylised realism: believable scale, lighting and PBR materials combined with deliberate art direction. The full production plan, Roblox rendering workflow, asset pipeline and quality checklist are in the repository root at VISUAL_QUALITY_GUIDE.md.
+
+Procedural first-person arms, procedural movement posing, camera bob/roll and prototype placeholder sound cues have been removed. Animation and audio should be revisited later as dedicated authored-asset disciplines, not quick procedural placeholders.
 
 ## Installation (Roblox Studio)
 
@@ -54,14 +50,10 @@ If your place has its own Baseplate or SpawnLocation, it is left alone and may o
 
 ## What Prototype 0.3–0.5 adds
 
-### Prototype 0.3 — Movement feedback
+### Prototype 0.3 — Earlier movement feedback (removed)
 
-- Procedural first-person head-bob, lateral sway, sprint lean, slide compression and landing response.
-- Subtle additive avatar poses for sprinting, sliding and wall-running, layered over Roblox's standard character animations.
-- Short jump, slide, vault and landing sound cues using built-in Roblox sound assets.
-- Existing speed, acceleration, momentum, wall-run and slide settings are preserved.
-
-These are procedural prototype animations, not custom uploaded animation clips. The default Roblox locomotion animations still handle the normal walk/run/jump cycle.
+- The initial procedural camera feedback, additive rig poses and placeholder sound cues were removed in the visual-quality reset.
+- Standard Roblox character locomotion and a stable first-person camera are retained; traversal mechanics are unchanged.
 
 ### Prototype 0.4 — Rooftop Run course
 
@@ -114,17 +106,12 @@ Please test in this order and report **Pass / Fail / Notes**:
 
 ## Verification and known limitations
 
-- The controller and its installer-embedded copy are kept synchronised.
-- The checkpoint script and installer-embedded copy are kept synchronised.
-- Source-level inspection has been performed, but **this Prototype 0.5 build has not been run in Roblox Studio**. Do not treat the course, sounds, lighting, checkpoint or movement feel as runtime-verified until you test it.
-- Built-in Roblox sound asset availability can vary; report any sound that does not play.
-- Procedural pose offsets may need tuning for the avatar rig type (R6/R15).
-- The course's wall-run, moving platform and zipline need real physics testing.
-- Guards remain visual placeholders without patrol/detection AI.
-- PULL still needs movable-object pulling.
-- TIME SHIFT server request validation is prototype-level and needs hardening before production/multiplayer.
-- The installer is a long Command Bar paste. If Roblox Studio rejects it, report the first Output error rather than rerunning repeatedly.
-
+- The standalone movement controller and installer-embedded copy must remain synchronised.
+- The previous procedural viewmodel, movement posing, camera bob/roll and placeholder movement/VOID sound cues have been removed from source and installer.
+- The installer removes an older FirstPersonViewmodel LocalScript if one exists from a previous installation. Existing runtime FREEFALLMovementAudio folders are removed when the character controller starts.
+- Existing Roblox default character sounds, if enabled separately, are not custom FREEFALL audio and are not modified by this cleanup.
+- Roblox Studio runtime testing is still required for the cleaned installer and core movement.
+- See the root VISUAL_QUALITY_GUIDE.md for the visual production standard and staged quality plan.
 
 ## Springboarding and ledge shimmy
 
@@ -158,12 +145,9 @@ Please test in this order and report **Pass / Fail / Notes**:
 - These changes require Roblox Studio playtesting.
 
 
-## Prototype 0.6 — Audio direction and first SFX pass
+## Prototype 0.6 — Visual quality reset
 
-**Audio identity:** athletic, close-up parkour movement; spacious, restrained environment ambience; unnatural, low-pitched VOID cues; minimal UI feedback.
-
-**Implemented prototype cues:** speed-responsive footsteps, jump, landing, slide, vault, ledge grab, shimmy, wall-run start, zipline entry, springboard launch, and basic Blink/Pull/Time Shift/Awareness cues.
-
-**Asset note:** this first pass reuses built-in Roblox sound assets as temporary placeholders. It establishes event timing and rough levels, not the final bespoke sound library. Replace these with original or properly licensed sounds after playtesting.
-
-**Planned sound library:** movement impacts and cloth, slide friction, wall-run scrapes, zipline cable whine, springboard air burst; rooftop wind, distant traffic and HVAC ambience; VOID charge-up, displacement snap, magnetic pull swell, time-dilation layer and awareness pulse; restrained UI ticks and confirmations.
+- Removed the procedural first-person viewmodel, procedural character poses, camera bob/roll and prototype movement/VOID placeholder sound cues.
+- The camera retains only the vertical offset needed for the slide stance and existing FOV transitions used by traversal/abilities.
+- A dedicated visual quality plan now lives in the repository root: VISUAL_QUALITY_GUIDE.md.
+- No replacement animations or sounds have been authored or installed.
