@@ -806,6 +806,8 @@ local CONFIG = {
 	SprintSpeed = 34, -- increased top speed; acceleration rate remains unchanged
 	Acceleration = 9, -- preserve the existing acceleration curve
 	AccelerationFalloff = 0.5,
+	GroundMomentumCap = 34, -- sustained ground movement settles back to normal sprint speed
+	GroundMomentumCapDelay = 1.0, -- airborne/wall movement and quick jump chains keep uncapped momentum
 	Deceleration = 34, -- gentler ground slowdown so speed does not disappear immediately
 	AirDeceleration = 2.5, -- preserve most horizontal momentum while airborne
 	JumpSpeedBoost = 1.8, -- horizontal speed multiplier for jumps taken at speed (keeps distance with a shorter hang time)
@@ -884,6 +886,7 @@ local slideStartTime = 0
 local slideDirection = Vector3.zero
 local lastSlideEnd = 0
 local currentSpeed = CONFIG.WalkSpeed
+local groundedSince = nil -- starts only during continuous, non-wall ground contact
 local jumpBoost = 1
 
 local wallRunning = false
@@ -1790,6 +1793,23 @@ local function update(dt)
 		tryStartWallRun(moving)
 	end
 
+	-- Only cap momentum after one uninterrupted second on ordinary ground.
+	-- Leaving the floor (including an immediate jump) or wall-running resets the timer.
+	if isGrounded() and not wallRunning then
+		groundedSince = groundedSince or now
+		if now - groundedSince >= CONFIG.GroundMomentumCapDelay then
+			local velocity = rootPart.AssemblyLinearVelocity
+			local flat = Vector3.new(velocity.X, 0, velocity.Z)
+			if flat.Magnitude > CONFIG.GroundMomentumCap then
+				local capped = flat.Unit * CONFIG.GroundMomentumCap
+				rootPart.AssemblyLinearVelocity = Vector3.new(capped.X, velocity.Y, capped.Z)
+			end
+			currentSpeed = math.min(currentSpeed, CONFIG.GroundMomentumCap)
+		end
+	else
+		groundedSince = nil
+	end
+
 	if not sliding then
 		local wantsSprint = sprintHeld and moving
 		local targetSpeed = wantsSprint and CONFIG.SprintSpeed or CONFIG.WalkSpeed
@@ -1950,7 +1970,6 @@ RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Val
 		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, cameraRoll)
 	end
 end)
-
 ]=====])
 
 installScript("ModuleScript", "Abilities", movement, [=====[
