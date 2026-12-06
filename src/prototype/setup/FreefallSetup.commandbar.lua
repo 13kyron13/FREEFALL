@@ -985,15 +985,14 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 ]=====])
 
-local movement = installScript("LocalScript", "MovementController", clientRoot, [=====[
--- FREEFALL MovementController (LocalScript)
+local movement = installScript("LocalScript", "MovementController", clientRoot, [=====[-- FREEFALL MovementController (LocalScript)
 -- Location: StarterPlayer > StarterPlayerScripts > MovementController
 -- Child: Abilities (ModuleScript) - Blink, Pull, Time Shift, Awareness, energy and HUD
 --
 -- Controls
 --   WASD         move
 --   SHIFT        sprint (speed builds up to SprintSpeed)
---   SPACE        jump / vault / mantle / climb from a ledge; jump off a zipline or wall-run.
+--   SPACE        tap to vault; hold while running at a vaultable obstacle to springboard.
 --   A / D        shimmy left / right while hanging from a ledge.
 --   C            slide (or let go of a ledge / zipline)
 --   Q (hold)     Blink: aim, release to teleport
@@ -1185,6 +1184,9 @@ local hangData = nil
 local hangStart = 0
 local hangMove = nil
 local lastSpringboardAt = -10
+local spaceHeld = false
+local spacePressedAt = 0
+local spaceActionConsumed = false
 local ridingMover = nil
 local previousMoverCFrame = nil
 local vaultCooldownUntil = 0
@@ -1703,6 +1705,33 @@ local function tryVault()
 		jumpBoost = 1
 		vaultCooldownUntil = os.clock() + CONFIG.VaultCooldown
 	end)
+	return true
+end
+
+local function trySpringboard()
+	if not spaceHeld or spaceActionConsumed or scripted or hanging or zipline or sliding or wallRunning then return false end
+	if not humanoid or not rootPart or humanoid.Health <= 0 or not isGrounded() then return false end
+	if os.clock() - lastSpringboardAt < 0.8 then return false end
+	local move = humanoid.MoveDirection
+	if move.Magnitude < 0.1 then return false end
+	local dir = Vector3.new(move.X, 0, move.Z).Unit
+	if not isFacing(dir) then return false end
+	local velocity = rootPart.AssemblyLinearVelocity
+	local flat = Vector3.new(velocity.X, 0, velocity.Z)
+	if flat.Magnitude < CONFIG.SpringboardMinSpeed then return false end
+	local plan = findVault(dir)
+	if not plan or plan.kind ~= "vault" then return false end
+
+	-- Holding Space as the player reaches a vaultable obstacle converts the vault
+	-- into a Catalyst-style springboard. No obstacle tagging or special panel is needed.
+	local launch = flat.Unit * math.max(flat.Magnitude * CONFIG.SpringboardMomentumRetention, CONFIG.SpringboardMinLaunchSpeed)
+	spaceActionConsumed = true
+	lastSpringboardAt = os.clock()
+	humanoid.Jump = false
+	rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
+	currentSpeed = launch.Magnitude
+	jumpBoost = 1
+	playMovementSound("Jump")
 	return true
 end
 
@@ -2355,28 +2384,6 @@ local function onCharacterAdded(character)
 	createMovementSounds(rootPart)
 	refreshPoseMotors(character)
 
-	-- Catalyst-style springboards are explicitly marked parts or models.
-	rootPart.Touched:Connect(function(hit)
-		if not hit or not hit:IsA("BasePart") or not rootPart.Parent then return end
-		if scripted or hanging or zipline or os.clock() - lastSpringboardAt < 0.8 then return end
-		local marked = CollectionService:HasTag(hit, "Springboard") or hit:GetAttribute("FREEFALLSpringboard") == true
-		local ancestor = hit.Parent
-		while not marked and ancestor and ancestor ~= workspace do
-			marked = CollectionService:HasTag(ancestor, "Springboard") or ancestor:GetAttribute("FREEFALLSpringboard") == true
-			ancestor = ancestor.Parent
-		end
-		if not marked then return end
-		local velocity = rootPart.AssemblyLinearVelocity
-		local flat = Vector3.new(velocity.X, 0, velocity.Z)
-		if flat.Magnitude < CONFIG.SpringboardMinSpeed then return end
-		local launch = flat.Unit * math.max(flat.Magnitude * CONFIG.SpringboardMomentumRetention, CONFIG.SpringboardMinLaunchSpeed)
-		lastSpringboardAt = os.clock()
-		humanoid.Jump = false
-		rootPart.AssemblyLinearVelocity = Vector3.new(launch.X, CONFIG.SpringboardUpSpeed, launch.Z)
-		currentSpeed = launch.Magnitude
-		jumpBoost = 1
-		playMovementSound("Jump")
-	end)
 	currentSpeed = CONFIG.WalkSpeed
 	jumpBoost = 1
 	humanoid.WalkSpeed = CONFIG.WalkSpeed
@@ -2450,13 +2457,20 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if hanging then tryStartShimmy(1) end
 	elseif input.KeyCode == Enum.KeyCode.Space then
 		if hanging then
-			-- updateHang handles climbing while the ledge hold is active
+			-- updateHang handles climbing while Space remains held
+			spaceHeld = true
+			spaceActionConsumed = true
 		elseif zipline then
 			endZipline("jump")
+			spaceActionConsumed = true
 		elseif tryZipline(os.clock(), true) then
 			-- caught a cable within reach
-		elseif not tryVault() then
-			tryWallJump()
+			spaceActionConsumed = true
+		else
+			spaceHeld = true
+			spacePressedAt = os.clock()
+			spaceActionConsumed = false
+			if humanoid then humanoid.Jump = false end
 		end
 	end
 end)
@@ -2464,9 +2478,25 @@ end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.KeyCode == Enum.KeyCode.LeftShift then
 		sprintHeld = false
+	elseif input.KeyCode == Enum.KeyCode.Space then
+		local wasHeld = spaceHeld
+		local pressDuration = os.clock() - spacePressedAt
+		spaceHeld = false
+		if wasHeld and not spaceActionConsumed then
+			if pressDuration <= 0.2 then
+				if not tryVault() then
+					if not tryWallJump() and humanoid then humanoid.Jump = true end
+				end
+			elseif humanoid then
+				-- A hold that did not meet a vaultable obstacle remains a normal jump.
+				humanoid.Jump = true
+			end
+		end
+		spaceActionConsumed = false
 	end
 end)
 
+RunService.Heartbeat:Connect(trySpringboard)
 RunService.Heartbeat:Connect(update)
 
 -- Camera lean while wall-running (applied right after Roblox's own camera update)
@@ -2486,7 +2516,6 @@ RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Val
 		currentCamera.CFrame = currentCamera.CFrame * CFrame.Angles(0, 0, totalRoll)
 	end
 end)
-
 ]=====])
 
 installScript("ModuleScript", "Abilities", movement, [=====[
