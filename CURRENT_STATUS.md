@@ -1,10 +1,21 @@
 # FREEFALL — Current Status
 
-Last initialised: 2026-12-04  
-Status: Early development / movement prototype planning  
+Last updated: 2026-12-06  
+Status: Prototype 0.5 implementation committed; Roblox Studio validation pending  
 Developer: Solo
 
 This file is the quick hand-off reference for any contributor. The latest GitHub version takes priority over chat history.
+
+## Current milestone — Prototype 0.5
+
+- **Prototype 0.2:** complete, as confirmed by the developer.
+- **Prototype 0.3:** procedural movement poses, camera feedback and jump/slide/vault/landing sound cues implemented.
+- **Prototype 0.4:** Rooftop Run course, traversal challenges, moving platform, zipline, checkpoint and finish arch implemented.
+- **Prototype 0.5:** skyline/rooftop/industrial environment dressing and lighting pass implemented.
+- The in-game version label now reads **Prototype 0.5**.
+- **Runtime status:** these changes are committed but have not yet been tested in Roblox Studio. Installer, physics, sound playback, checkpoint respawn, avatar pose compatibility and performance all need developer verification.
+
+Immediate priority: run the updated Command Bar installer in a separate test place, complete the checklist in `src/prototype/README.md`, and report any Output errors or traversal problems.
 
 ## 1. Project identity
 
