@@ -138,3 +138,10 @@ Please test in this order and report **Pass / Fail / Notes**:
 - Keep holding Space until the vault completes to springboard from the landing, retaining 88% of horizontal momentum (minimum 30 studs/s) and launching upward at 58 studs/s.
 - Release Space during the vault to complete a normal vault without springboarding.
 - Springboarding uses the same geometry accepted by the vault detector; no special obstacle tag or attribute is required.
+
+
+### Updated Space springboard input
+
+- Hold Space through the vault to springboard, or release Space and press it again while the vault is still in progress to queue the springboard.
+- Springboard cooldown is 0.25 seconds. Launch strength is increased to 72 studs/s upward, with 100% horizontal momentum retention and a 40 studs/s minimum horizontal launch speed.
+- These changes require Roblox Studio playtesting.
