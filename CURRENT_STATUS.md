@@ -386,3 +386,10 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 - Space starts vaults immediately on key-down. Holding through vault completion triggers the springboard; releasing during the vault leaves it as a normal vault.
 - Removed the old hold-to-detect-before-vault mechanism.
 - Not yet Studio-tested.
+
+
+### 2026-12-06 — Double-press springboard and stronger launch
+
+- Hold Space through a vault OR press Space a second time during the vault to springboard on landing.
+- Springboard cooldown is now 0.25 seconds; upward launch is 72 studs/s, horizontal momentum retention is 100%, and minimum horizontal launch speed is 40 studs/s.
+- Standalone controller and installer copy synchronized. Not yet Studio-tested.
