@@ -26,7 +26,28 @@ local CollectionService = game:GetService("CollectionService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local Abilities = require(script:WaitForChild("Abilities"))
+-- The VOID abilities are not part of the Rooftops core. If that module fails to load or throws an
+-- error, it is switched off (with a warning in the Output window) and movement keeps working.
+local abilitiesOk, Abilities = pcall(require, script:WaitForChild("Abilities"))
+if not abilitiesOk then
+	warn("[FREEFALL] Abilities failed to load and are disabled: " .. tostring(Abilities))
+	Abilities = {
+		init = function() end,
+		update = function() end,
+		onCharacterAdded = function() end,
+	}
+end
+local abilitiesFailed = false
+local function callAbilities(name, ...)
+	if abilitiesFailed then
+		return
+	end
+	local ok, err = pcall(Abilities[name], ...)
+	if not ok then
+		abilitiesFailed = true
+		warn("[FREEFALL] Abilities disabled after an error in " .. name .. ": " .. tostring(err))
+	end
+end
 
 local CONFIG = {
 	WalkSpeed = 14,
@@ -924,7 +945,7 @@ local function update(dt)
 	end
 
 	local now = os.clock()
-	Abilities.update(dt, now)
+	callAbilities("update", dt, now)
 
 	-- Scripted moves (vault, mantle, climb, pull), ziplines and hanging take over completely
 	if scripted then
@@ -1063,7 +1084,7 @@ local function onCharacterAdded(character)
 	humanoid.WalkSpeed = CONFIG.WalkSpeed
 	camera.FieldOfView = CONFIG.FovNormal
 
-	Abilities.onCharacterAdded(character)
+	callAbilities("onCharacterAdded", character)
 
 	humanoid.StateChanged:Connect(function(_, newState)
 		if newState ~= Enum.HumanoidStateType.Jumping or not rootPart then
@@ -1092,7 +1113,7 @@ CollectionService:GetInstanceAddedSignal("Zipline"):Connect(function()
 end)
 CollectionService:GetInstanceRemovedSignal("Zipline"):Connect(refreshZiplines)
 
-Abilities.init(ctx)
+callAbilities("init", ctx)
 
 if player.Character then
 	task.spawn(onCharacterAdded, player.Character)
