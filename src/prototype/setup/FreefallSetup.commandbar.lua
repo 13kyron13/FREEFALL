@@ -643,7 +643,7 @@ end
 local movingDeck = part(rooftopCourse, "RooftopMovingPlatform", Vector3.new(14, 1.2, 14), Vector3.new(950, 37.4, 300), coursePalette.amber, Enum.Material.Metal)
 slider(movingDeck, Vector3.new(0, 0, 8), 7.5, 0, false)
 -- Zipline takes the player from the taller roof to the lower roof; endpoints are tagged by zipline().
-zipline(Vector3.new(987, 56, 300), Vector3.new(1045, 50, 300), 42, 38)
+zipline(Vector3.new(987, 53, 300), Vector3.new(1045, 48, 300), 42, 38)
 
 -- Rooftop route guidance and a finish arch.
 local function courseBeacon(name, position, color, textValue)
@@ -668,7 +668,7 @@ local function courseBeacon(name, position, color, textValue)
 	return post
 end
 courseBeacon("CourseStart", Vector3.new(604, 26, 300), coursePalette.cyan, "ROOFTOP RUN")
-courseBeacon("CourseCheckpoint", Vector3.new(904, 34, 300), coursePalette.amber, "KEEP MOVING")
+courseBeacon("CourseCheckpoint", Vector3.new(904, 34, 300), coursePalette.amber, "CHECKPOINT")
 local checkpointTrigger = part(rooftopCourse, "RooftopCheckpoint", Vector3.new(8, 5, 8), Vector3.new(904, 37, 300), coursePalette.amber, Enum.Material.Neon)
 checkpointTrigger.Transparency = 1
 checkpointTrigger.CanCollide = false
@@ -3156,4 +3156,4 @@ end
 return Abilities
 ]=====])
 
-print("FREEFALL ready: training course at the origin, test district through the bridge. Press Play.")
+print("FREEFALL ready: Prototype 0.5 rooftop course and city test district built. Spawn on the Rooftop Run start platform and press Play.")
