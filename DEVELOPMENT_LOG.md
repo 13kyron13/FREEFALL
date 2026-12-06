@@ -2,18 +2,18 @@
 
 Chronological record of meaningful project changes. New entries go at the top.
 
-## 2026-12-06 — Zipline reliability and momentum tuning
+## 2026-12-06 — Zipline detection hardening and version label
 
 **Change**
-- Increased sprint top speed from 26 to 34 while preserving the existing acceleration value and falloff curve.
-- Reduced ground deceleration and added gentler airborne deceleration plus horizontal momentum retention when no directional input is held.
-- Increased slide and wall-run speed limits to better match the faster sprint pace.
-- Made zipline catches more forgiving by checking both the character centre and raised-hand position, increasing the catch radius, and guarding against zero-length cable segments.
-- Synchronized the extracted MovementController and the installer-embedded copy.
+- Hardened zipline discovery: validates tagged models, searches the generated prototype zipline folder as a fallback, supports nested A/B endpoint parts, refreshes more frequently, and reads live endpoint positions.
+- Increased the zipline catch radius from 8 to 12 studs and added guards for invalid/zero-length cables and nearly vertical camera direction.
+- Added a small top-left `FREEFALL | Prototype 0.1` label with 50% text transparency and no background.
+- Kept the sprint top speed at 34 while preserving the existing acceleration value and falloff; retained the gentler momentum settings from the earlier movement update.
+- Synchronized the extracted MovementController and installer-embedded copy.
 
 **Testing**
 - Source-level consistency checks only. No Roblox Studio runtime test has been performed.
-- Developer testing is required to confirm zipline attachment, ride direction, detach behaviour, sprint feel, air momentum and landing transitions.
+- Developer must test the starter zipline and all long cables, both directions, jump/drop detach, sprint acceleration and airborne momentum in Studio.
 
 ---
 
