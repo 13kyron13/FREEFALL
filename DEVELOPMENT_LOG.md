@@ -198,3 +198,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Holding Space while grounded, moving fast enough and approaching geometry accepted by `findVault()` now triggers a springboard launch, preserving horizontal momentum.
 - Tapping Space (release within 0.2 seconds) performs the normal vault/mantle. A hold that reaches no vaultable obstacle falls back to a normal jump on release.
 - Updated the standalone controller, embedded installer copy and setup documentation together. Roblox Studio runtime testing is still required.
+
+
+## 2026-12-06 — Vault-then-springboard input correction
+
+- Removed the pre-vault hold-to-springboard detector that attempted to launch before the vault began.
+- Space now starts a vault immediately on key-down. If Space remains held through the scripted vault, its completion callback applies the springboard launch. Releasing during the vault results in a normal vault.
+- The springboard uses the vault's resulting horizontal velocity, retaining 88% (minimum launch speed 30) and applying 58 studs/s upward velocity.
+- Updated the standalone controller, embedded installer and docs together. Runtime testing is performed by the user in Roblox Studio.
