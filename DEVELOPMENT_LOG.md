@@ -162,3 +162,14 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Slide speed eases gradually toward the configured slide end speed, preserving faster entry momentum throughout the slide.
 - The ground momentum cap is disabled while sliding, and the one-second grounded timer is reset throughout the slide and restarted after it ends.
 - The standalone movement controller and Command Bar installer copy are synchronized. **Roblox Studio testing is still required; not runtime-verified.**
+
+
+## 2026-12-06 — Catalyst-style springboards and ledge shimmy
+
+- Added a Catalyst-inspired springboard launch for explicitly marked parts/models. Tag the part or its parent Model `Springboard`, or set the boolean attribute `FREEFALLSpringboard = true`.
+- Springboards activate on contact when horizontal approach speed is at least 12 studs/s. They launch upward at 58 studs/s and retain 88% of approach momentum, with a 30 studs/s minimum horizontal launch.
+- Added a 0.8-second per-character activation cooldown to prevent repeated contact launches.
+- Added ledge shimmy controls: A moves left and D moves right relative to the camera along the ledge. The controller checks for a continuous wall and a ledge at a similar height before moving; it will not shimmy across gaps or large height changes.
+- W or Space climbs from a ledge. C still drops from the ledge.
+- Updated the standalone movement controller and embedded installer copy together.
+- Static source/installer synchronization checked. Roblox Studio runtime testing is still required.
