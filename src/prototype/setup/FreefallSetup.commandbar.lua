@@ -982,7 +982,8 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 ]=====])
 
-local movement = installScript("LocalScript", "MovementController", clientRoot, [=====-- FREEFALL MovementController (LocalScript)
+local movement = installScript("LocalScript", "MovementController", clientRoot, [=====[
+-- FREEFALL MovementController (LocalScript)
 -- Location: StarterPlayer > StarterPlayerScripts > MovementController
 -- Child: Abilities (ModuleScript) - Blink, Pull, Time Shift, Awareness, energy and HUD
 --
