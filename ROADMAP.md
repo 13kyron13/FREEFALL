@@ -12,8 +12,9 @@ This version track is separate from the numbered production stages below.
 | Prototype 0.3 | Procedural movement poses, camera feedback and movement sound cues | Implemented in source; Studio validation pending |
 | Prototype 0.4 | Connected Rooftop Run traversal course and checkpoint | Implemented in installer/source; Studio validation pending |
 | Prototype 0.5 | Skyline, rooftop/industrial dressing and lighting pass | Implemented in installer; Studio validation pending |
+| Prototype 0.6 | Traversal polish and first-person animation/viewmodel foundation | **In progress** — viewmodel foundation implemented; Studio validation pending |
 
-**Current target:** run the Prototype 0.5 installer in a backup/test place, complete the Studio checklist, then tune any movement, collision, audio or visual issues found. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
+**Current target:** build and test the Prototype 0.6 first-person viewmodel, then polish traversal transitions, movement animation coverage, ziplines and moving-platform behaviour. "Implemented" means committed to the source; it does not mean Roblox runtime-tested.
 
 ## Stage 0 — Project foundations
 
