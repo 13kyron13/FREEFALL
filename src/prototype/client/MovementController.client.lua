@@ -25,7 +25,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local GAME_VERSION = "Prototype 0.5"
+local GAME_VERSION = "Prototype 0.6"
 
 local function createVersionDisplay()
 	local playerGui = player:WaitForChild("PlayerGui")
