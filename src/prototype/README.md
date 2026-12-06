@@ -50,6 +50,16 @@ The installer rebuilds only folders and scripts carrying the `FREEFALLGenerated`
 
 The abilities are not part of the Rooftops core, so `MovementController` runs them behind a safety wrapper: if the Abilities module fails to load or throws an error, it is switched off with a `[FREEFALL] Abilities disabled ...` warning and movement keeps working.
 
+## Movement update test — 2026-12-06
+
+After installing the updated source, also test:
+1. Sprint top speed should be noticeably higher, but acceleration should still build progressively rather than snapping to full speed.
+2. Release Shift while running and check that speed eases off rather than disappearing immediately.
+3. Jump from a sprint, release movement keys in mid-air, and check that horizontal momentum carries through.
+4. Land while moving and check that momentum transitions smoothly without a sudden speed reset.
+5. Try the starter zipline from its ramp, then approach other cables while airborne. Check both directions, Space to jump off, and C to drop.
+6. Check that the player cannot get stuck anchored after a zipline ends or is cancelled.
+
 ## First Studio test (about 10 minutes)
 
 Controls: **WASD** move, **Shift** sprint, **Space** jump, **C** slide. Hold **Space** while running at a low obstacle to vault or mantle it. Q / E / R / F are the VOID abilities (not part of Prototype 0.1).
