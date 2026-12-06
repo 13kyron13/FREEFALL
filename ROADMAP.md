@@ -45,7 +45,10 @@ Do not add enemies, campaign missions, the complete city or all VOID abilities y
 - [ ] Wall-jumping.
 - [ ] Ledge grabbing and climbing.
 - [ ] Ziplines.
-- [ ] Moving-platform support.
+- [ ] Moving-platform support (carry code implemented; Studio validation pending).
+- [ ] Catalyst-style springboard launches (implemented; Studio validation pending).
+- [ ] Ledge shimmy left/right (implemented; Studio validation pending).
+- [ ] Immediate 30 studs/s grounded momentum cap with slide exemption (implemented; Studio validation pending).
 - [ ] Respawn/reset reliability.
 - [ ] FLOW scoring as a light optional quality measure.
 
