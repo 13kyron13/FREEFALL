@@ -2372,8 +2372,9 @@ end)
 RunService.Heartbeat:Connect(update)
 
 -- Camera lean while wall-running (applied right after Roblox's own camera update)
+RunService.PreSimulation:Connect(applyProceduralPose)
+
 RunService:BindToRenderStep("FreefallCameraTilt", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	applyProceduralPose()
 	local alpha = 1 - math.exp(-CONFIG.TiltSmoothing * dt)
 	cameraRoll = cameraRoll + (targetRoll - cameraRoll) * alpha
 	local strafe = 0
