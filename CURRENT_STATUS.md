@@ -210,7 +210,7 @@ Claude's updated one-click Roblox Studio Command Bar setup script is now preserv
 
 The installer now groups generated world content under `Workspace/FREEFALL_PrototypeWorld`, server scripts under `ServerScriptService/FREEFALL_PrototypeScripts`, and the movement LocalScript under `StarterPlayer/StarterPlayerScripts/FREEFALL_PrototypeClient`. The Abilities ModuleScript is parented under MovementController. The Time Shift RemoteEvent is namespaced as `ReplicatedStorage/FREEFALL_TimeShiftEvent`.
 
-**Installer safety correction:** the previous cleanup deleted Workspace objects by name, including `Baseplate` and `SpawnLocation`, and could replace same-named scripts. The updated installer only rebuilds explicitly marked FREEFALL-owned folders and refuses to replace unowned same-named scripts. Objects from older installer versions are intentionally left alone because their ownership cannot be proven; inspect and remove old test objects manually if needed.
+**Installer safety correction:** the previous cleanup deleted Workspace objects by name, including `Baseplate` and `SpawnLocation`, and could replace same-named scripts. The updated installer only rebuilds explicitly marked FREEFALL-owned folders and refuses to replace unowned same-named scripts. Objects from older installer versions are never deleted silently. Since 2026-12-05 the installer first checks for them and **stops before changing anything**, listing what it found; the developer either deletes them or sets `REMOVE_OLD_PROTOTYPE_OBJECTS = true`, which removes only objects recognised as old FREEFALL prototype objects.
 
 Prototype features in the supplied code include sprint/acceleration, slide, vault, wall-run/wall-jump, ledge grab/climbing, ziplines, BLINK, PULL, TIME SHIFT, AWARENESS, energy/HUD, a training course and a multi-district test environment with moving platforms/hazards, camera and guard placeholders.
 
@@ -221,6 +221,30 @@ Known limitations and required tests:
 - Test wall-run corners, vault detection, Blink collision/landing, ledge/PULL recovery, moving platforms and death/reset behaviour.
 - The extracted files are editable copies of scripts embedded in the standalone installer. Keep both copies in sync when changing gameplay code.
 - **Not verified:** this repository update has not been run in Roblox Studio. Do not assume the installer or movement systems work correctly until the developer tests them.
+
+### Prototype 0.1 audit — 2026-12-05 (Claude)
+
+**Verified without Roblox Studio** (none of this is a Studio test):
+- All five Luau files parse and have no undefined names; the four embedded scripts are identical to the extracted files.
+- A simulated Roblox world (an approximation written for this audit, not committed) ran the real scripts through 12 scenarios without errors: idle, sprint ramp, sprint jump, slide, vault, no-Space-no-vault, mantle, ledge grab only when facing, zipline grab/ride/jump-off, abilities, death. Simulated numbers: sprint reaches 26 studs/s after about 2 s; full-speed sprint jump is about 4.6 studs high, 0.38 s in the air and about 17 studs long (about 11 studs after 0.4 s of sprinting, about 16 studs after 1.5 s).
+- The installer's older-prototype check and ownership logic were run against simulated places (fresh, old prototype present, switch on, look-alike developer objects, rerun).
+
+**Problems found and fixed:**
+- The installer left older prototype objects in place and built a second copy beside them (two movement controllers, two world animators, overlapping worlds). It now stops and lists them first.
+- Any error inside the Abilities module aborted the whole movement update for that frame (in simulation, sprint and slide stopped working). Abilities now run behind a guard so movement keeps working and a warning is printed.
+
+**Potential issues, not verified:**
+- Jump boost timing: the Jumping-state handler rewrites horizontal velocity and keeps the current vertical velocity. If Roblox applies the jump impulse after that event, jumps could come out low. First suspect if jumps feel wrong.
+- Roblox's own air control may slow the boosted air speed.
+- Slide re-applies velocity every Heartbeat after Humanoid physics; it may feel jittery. Slide cannot pass under low obstacles (no collision shrink).
+- Vault and mantle use fixed-height raycasts and may misfire near parapets or odd geometry.
+- Moving platforms are moved by the server; whether the player is carried is unconfirmed.
+- Movement audio: no audio in our scripts. Roblox's default character sounds may cover footsteps, jump and landing; slide and vault have no sound.
+- The Command Bar must accept a paste of about 2,650 lines.
+
+**Not yet built for Prototype 0.1:** a dedicated rooftop route (only the straight training course and the test district exist) and movement feedback beyond FOV and the slide camera dip (head bob, landing feedback, sounds).
+
+**Requires the developer in Roblox Studio:** the first-test checklist in `src/prototype/README.md`.
 
 ## 14. Development priorities
 
@@ -249,7 +273,8 @@ No enemies, story campaign, full city or VOID ability systems are required for t
 
 ## 16. Open questions / unverified items
 
-- Has the latest movement-course Command Bar script been run in Roblox Studio?
+- Has the current installer been run in Roblox Studio? (Earlier in chat the developer reported that ziplines did not work in an older build and that the map and graphics felt lacking; zipline fixes were made afterwards and have not been retested.)
+- Which sounds does Roblox's default character audio actually provide in this prototype?
 - Which specific movement bugs remain after the next in-Studio test?
 - What is the final name of the game? FREEFALL is a working title.
 - What is the final visual style guide and colour palette?
