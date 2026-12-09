@@ -1,3 +1,16 @@
+## 2026-12-09 — Repair Old City slice repository structure
+
+**Change**
+- Restored the project-level `README.md` from the last known-good project commit; the prototype README remains at `src/prototype/README.md`.
+- Placed the Old City OC-01 add-on installer at `src/prototype/setup/FreefallOldCitySlice.commandbar.lua` and its as-built brief at `docs/world/OLD_CITY_BLOCK_OC-01.md`.
+- Removed the misplaced root-level copies and the generated patch and Git bundle export artifacts; the installer and documentation are retained at their canonical paths.
+
+**Testing**
+- Verified the source contents were copied from the pushed files and that the restored root README came from the preceding approved project commit.
+- Repository path verification performed after the changes. Roblox Studio installation and runtime testing remain outstanding.
+
+---
+
 ## 2026-12-08 — Old City vertical slice add-on (first pass, paused)
 
 **Change**
