@@ -284,6 +284,20 @@ The current movement source has been tuned for a higher top speed and better mom
 
 **Not yet verified in Roblox Studio.** The developer must test ziplines from the starter ramp and while airborne, both travel directions, jump/drop at each end, sprint acceleration, stopping, jump momentum and landings. Tune further from actual Studio feedback.
 
+### Old City vertical slice add-on — 2026-12-08 (Claude, paused)
+
+An add-on installer (`src/prototype/setup/FreefallOldCitySlice.commandbar.lua`) builds Old City block OC-01, a late-afternoon lighting profile and a lighting/material test scene. See `docs/world/OLD_CITY_BLOCK_OC-01.md` and the README section for layout, switches and the test checklist.
+
+**Verified without Roblox Studio:** the file parses with no undefined names; it executes against a mock of the Roblox API and creates about 3,430 Parts, 25 lights and 29 Models; no invalid sizes; spawn and lane centre line are clear; with the main world present it creates 2 ziplines and 3 checkpoints and switches the spawn to the slice.
+
+**Not verified (needs Roblox Studio):** all visuals and lighting values; stair climbability and interior headroom; the plank ramp over alley L2; the hidden courtyard stair; ledge grabs on balconies and awnings; performance of about 3,400 Parts and 25 lights; text and marking readability; whether every Lighting property exists in the installed Studio.
+
+**Known slice defect (confirmed from the generator code, not fixed):** the lighting/material test scene LT-01 cannot be reached on foot from the lane because background massing closes off the west side. View it in edit mode with the review cameras.
+
+**Known controller defect (confirmed, not fixed):** a vault is refused when the far side is a drop-off, so roof-edge vaults are blocked.
+
+**Not done:** asset briefs for authored meshes and materials, the review procedure for the test scene, reference boards. This slice uses built-in materials and Parts only and does not meet the AAA quality bar; it is a layout, route and dressing benchmark for later authored assets.
+
 ## 14. Development priorities
 
 The staged production plan is in [ROADMAP.md](ROADMAP.md). Immediate priority is a small first-person rooftop movement prototype, not the full city.

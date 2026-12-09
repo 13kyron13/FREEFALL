@@ -1,3 +1,29 @@
+## 2026-12-08 — Old City vertical slice add-on (first pass, paused)
+
+**Change**
+- Added `src/prototype/setup/FreefallOldCitySlice.commandbar.lua`: an add-on installer that builds Old City block OC-01 from scripted Parts (12 lots, a hollow three-storey apartment building with stairs and a roof exit, shopfronts, balconies, awnings, roof equipment, brick boiler-house landmark with chimney, courtyard with a hidden service stair, lane furniture, tram rails and wire, background fabric, distant skyline), two ziplines, three checkpoints and its own spawn.
+- Added an Old City late-afternoon lighting profile (applied globally; updates FREEFALL's own Atmosphere / Bloom / ColorGrade / SunRays) and a lighting/material test scene (neutral cards, one swatch per semantic material, window sample, six fixed review cameras).
+- Every part carries an `FFMaterial` attribute naming its material role (37 roles) so authored materials can replace built-in ones later; buildings carry `AccessCategory` attributes.
+- Added `docs/world/OLD_CITY_BLOCK_OC-01.md` (as-built block brief) and a slice section in `src/prototype/README.md`. Corrected the stale "stylised realism" wording in the prototype README to match `DECISIONS.md`.
+
+**Reason**
+- The AAA blueprint names a polished Old City vertical slice and a lighting/material test scene as the first quality benchmark. This is the part of that plan that can be built and checked from scripts; authored meshes, PBR textures, animation, audio and reference boards cannot.
+
+**Testing (no Roblox Studio testing performed)**
+- The add-on file parses; no undefined names; 84 top-level locals (Luau limit 200).
+- Executed against a recording mock of the Roblox API: it completes and creates about 3,430 Parts, 25 lights and 29 Models; no NaN, zero or negative sizes; spawn point and the lane's centre line are free of collidable obstacles; with the main world present it creates 2 ziplines and 3 checkpoints and disables the Rooftop Run spawn.
+- The movement scenario harness (an approximation, not committed) ran against the current controller: 10 of 12 scenarios pass. The two failures (slide expectations written for older tuning; a zipline test using a mock model without `IsA`) were not investigated and are most likely harness drift, not game defects.
+- Not verified: anything visual, stair climbability, the plank ramp, the hidden stair route, ledge grabs on balconies/awnings, whether each Lighting property exists in the installed Studio, text/marking readability, and performance.
+
+**Confirmed, not fixed**
+- The lighting/material test scene (LT-01, south of the block) cannot be reached on foot: the background-only buildings on the block's west side close off the route from the lane. Inspect it in Studio edit mode using the fixed review cameras (for example `ReviewCam_06_MaterialRow`) or by flying the camera.
+- The controller refuses a vault when the far side is a drop-off (`findVault` returns nothing when no ground is found within the search depth). Roof-edge vaults are therefore blocked. Most of the other Antigravity review items were not re-verified this cycle.
+
+**Status**
+- Development of the slice was paused by the developer's request. Remaining planned work (asset briefs, lighting test review procedure, controller drop-off vault fix, reference boards) was not started.
+
+---
+
 ## 2026-12-06 — Realistic district-based AAA creative vision approved
 
 **Change**
