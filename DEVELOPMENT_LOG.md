@@ -331,3 +331,11 @@ Chronological record of meaningful project changes. New entries go at the top.
 - Reduced the springboard re-activation cooldown to 0.25 seconds.
 - Increased upward launch speed from 58 to 72 studs/s, preserved 100% of horizontal approach momentum, and raised the minimum horizontal launch speed from 30 to 40 studs/s.
 - Kept the standalone controller and embedded installer copy synchronized. Studio runtime testing is still required.
+
+
+## 2026-12-10 — First-person interaction system brief
+
+- Added `docs/gameplay/FIRST_PERSON_INTERACTION_SYSTEM.md` as a proposed implementation brief for the next gameplay foundation.
+- Defines a reusable first-person focus/prompt/input framework with three isolated proof-of-concept interactables: a door, a switch and a sample document.
+- Includes server-side validation, line-of-sight/range checks, test-place safety, implementation sequence, explicit exclusions and Studio-based definition of done.
+- This is a design hand-off only. No interaction code was implemented and no Roblox Studio testing was performed. Awaiting developer review and implementation.
